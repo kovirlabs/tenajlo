@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Template for the site's Markdown pages: guide/ (docs/user-guide.md) and forgejo-setup/
+     (docs/forgejo-team-setup.md). scripts/build-site.mjs fills in the placeholders below
+     from its PAGES list. Edit the text in the Markdown files. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="{{canonical}}" />
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/icon-128.png" />
+    <meta name="theme-color" content="#2b3a4a" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Tenajlo" />
+    <meta property="og:title" content="{{ogTitle}}" />
+    <meta property="og:description" content="{{ogDescription}}" />
+    <meta property="og:url" content="{{ogUrl}}" />
+    <meta
+      property="og:image"
+      content="https://kovirlabs.github.io/tenajlo/assets/social-card.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../assets/site.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="../">
+        <img src="../assets/icon.svg" alt="" width="32" height="32" />
+        Tenajlo
+      </a>
+      <nav aria-label="Main">
+        <a href="../#features">Features</a>
+        <a href="../guide/" {{navGuide}}>User guide</a>
+        <a href="../forgejo-setup/" {{navSetup}}>Forgejo setup</a>
+        <a href="../#get">Get Tenajlo</a>
+        <a href="https://github.com/kovirlabs/tenajlo">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="guide">
+      <nav class="guide-toc" aria-label="Contents">
+        <p class="guide-toc-title">Contents</p>
+        {{toc}}
+      </nav>
+      <article class="guide-body">
+        {{content}}
+        <p class="fineprint">
+          This page is {{source}} in the Tenajlo repository. Spotted a mistake?
+          <a href="https://github.com/kovirlabs/tenajlo/issues">Open an issue</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <p>
+        Tenajlo is open source under the
+        <a href="https://github.com/kovirlabs/tenajlo/blob/main/LICENSE">Apache License 2.0</a>
+        · Made by Kovir Labs ·
+        <a href="https://github.com/kovirlabs/tenajlo/discussions">Discussions</a> ·
+        <a href="https://github.com/kovirlabs/tenajlo/security/policy">Security</a>
+      </p>
+      <p class="fineprint">
+        Tenajlo is an independent project designed to be compatible with Forgejo. It is not
+        affiliated with, endorsed by or sponsored by the Forgejo project, Codeberg e.V., Gitea or
+        GitHub, Inc. Forgejo, Gitea and GitHub are trademarks of their respective owners.
+      </p>
+    </footer>
+  </body>
+</html>

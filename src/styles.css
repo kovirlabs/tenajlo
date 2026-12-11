@@ -1,0 +1,1418 @@
+:root {
+  --bg: #fffdf9;
+  --bg-subtle: #f8f2e9;
+  --fg: #2b2119;
+  --fg-muted: #6b5b4b;
+  --border: #e6d9c8;
+  --accent: #b5551a;
+  --accent-fg: #ffffff;
+  /* Bold when --accent-fg is dark text on the light accent: normal weight reads too thin. */
+  --accent-fg-weight: 400;
+  --danger: #b42318;
+  --added: #3d7a1d;
+  --modified: #94570a;
+  --selection: #fbe4cb;
+  --diff-add-bg: #e9f4dc;
+  --diff-del-bg: #fde7e1;
+  --diff-hunk-bg: #f7ebd8;
+  /* Letter on the solid status badges (FileStatusIcon). */
+  --badge-fg: #ffffff;
+  /* Second stop of the sunrise band across the top of the toolbar. */
+  --sun: #e8a33a;
+  color-scheme: light dark;
+  /* Checkboxes and radios use the brand accent, not the OS blue. */
+  accent-color: var(--accent);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+
+/* Warm "solar" palette: paper and sand in light, ember neutrals in dark, sun-orange accent.
+   Dark follows the OS unless Settings → Appearance picks a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1e1813;
+    --bg-subtle: #16110d;
+    --fg: #f3e8db;
+    --fg-muted: #b8a794;
+    --border: #43372c;
+    --accent: #f7a541;
+    --accent-fg: #1e1813;
+    --accent-fg-weight: 600;
+    --danger: #ff8f7d;
+    --added: #9bd36a;
+    --modified: #f2c14e;
+    --selection: #4d3520;
+    --diff-add-bg: #1f2a16;
+    --diff-del-bg: #36191a;
+    --diff-hunk-bg: #2e2318;
+    --badge-fg: #1e1813;
+    --sun: #ffd166;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1e1813;
+  --bg-subtle: #16110d;
+  --fg: #f3e8db;
+  --fg-muted: #b8a794;
+  --border: #43372c;
+  --accent: #f7a541;
+  --accent-fg: #1e1813;
+  --accent-fg-weight: 600;
+  --danger: #ff8f7d;
+  --added: #9bd36a;
+  --modified: #f2c14e;
+  --selection: #4d3520;
+  --diff-add-bg: #1f2a16;
+  --diff-del-bg: #36191a;
+  --diff-hunk-bg: #2e2318;
+  --badge-fg: #1e1813;
+  --sun: #ffd166;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 12px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar-item {
+  font-weight: 600;
+}
+
+.centered {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+}
+
+.empty,
+.blocker {
+  max-width: 480px;
+  text-align: center;
+}
+
+.blocker h1 {
+  color: var(--danger);
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+button {
+  font: inherit;
+  padding: 6px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: var(--accent-fg-weight);
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.error-details {
+  margin: 12px 0;
+  text-align: left;
+}
+
+.error-details pre {
+  max-height: 200px;
+  overflow: auto;
+  padding: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.toolbar {
+  gap: 6px;
+  padding: 7px 8px 6px;
+  /* A thin sunrise band along the top edge: Tenajlo's signature. */
+  background-image: linear-gradient(90deg, var(--accent), var(--sun));
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+}
+
+.toolbar-mark {
+  width: 26px;
+  height: 26px;
+  margin: 0 4px 0 2px;
+  flex: none;
+}
+
+.popover {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex: 0 1 220px;
+  min-width: 140px;
+}
+
+.popover > .toolbar-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-button {
+  height: 100%;
+  /* 220px each when there's room; narrower windows shrink them and shorten long names. */
+  flex: 0 1 220px;
+  min-width: 140px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 400;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toolbar-button:hover,
+.toolbar-button[aria-expanded="true"] {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.toolbar-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.toolbar-value,
+.toolbar-label small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-label small {
+  font-weight: 400;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+}
+
+.popover-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: 340px;
+  /* Never wider or taller than the window; Popover also shifts it sideways to fit. */
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  background: var(--bg);
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+.picker-filter {
+  width: calc(100% - 16px);
+  margin: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.picker-item {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 400;
+  text-align: left;
+  padding: 6px 12px;
+}
+
+.picker-item:hover,
+.picker-item:focus-visible {
+  background: var(--bg-subtle);
+}
+
+.picker-item.current {
+  font-weight: 600;
+}
+
+.picker-empty {
+  padding: 6px 12px;
+}
+
+.picker-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.dialog {
+  /* Wide enough for the clone dialog; small dialogs size to their content. Never larger
+     than the window: long content scrolls inside. */
+  max-width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.dialog h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.dialog-actions {
+  text-align: right;
+}
+
+/* A form's closing buttons stick to the bottom of a dialog that has to scroll. */
+.dialog form > .dialog-actions:last-child {
+  position: sticky;
+  bottom: -1em;
+  margin-bottom: -1em;
+  padding: 8px 0 1em;
+  background: var(--bg);
+}
+
+code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  word-break: break-all;
+}
+
+/* Short names like write:repository read badly split mid-word; paths still break anywhere. */
+code.nowrap {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.repo-view {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: clamp(240px, 26vw, 380px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin: 8px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.tab {
+  flex: 1;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-weight: 400;
+  padding: 5px 8px;
+}
+
+.tab:hover {
+  color: var(--fg);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--fg);
+  font-weight: 600;
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 14%),
+    inset 0 -2px 0 var(--accent);
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--fg-muted);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.changes-list {
+  display: flex;
+  flex-direction: column;
+  /* Header plus at least two files, however short the window. */
+  min-height: 96px;
+  flex: 1;
+}
+
+/* Short windows: the conflict banner scrolls and the description box shrinks, so the list
+   of changes keeps its room. */
+@media (max-height: 640px) {
+  .sidebar .conflict-banner {
+    flex: none;
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+
+  .commit-box textarea {
+    height: 3em;
+  }
+}
+
+/* Long paths are cut off with an ellipsis rather than scrolling sideways. */
+.file-list .vlist-inner {
+  width: auto;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* ROW_HEIGHT in ChangesList.tsx. */
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  cursor: default;
+}
+
+.file-row:hover {
+  background: var(--bg-subtle);
+}
+
+.file-row.selected {
+  background: var(--selection);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* The folder gives way before the file name (see FilePath.tsx). */
+.file-path {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.file-dir {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-muted);
+}
+
+.file-name {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--badge-fg);
+  background: var(--status, var(--fg-muted));
+}
+
+.status-untracked,
+.status-added {
+  --status: var(--added);
+}
+
+.status-modified,
+.status-renamed,
+.status-copied {
+  --status: var(--modified);
+}
+
+.status-deleted,
+.status-conflicted {
+  --status: var(--danger);
+}
+
+.pane-message {
+  padding: 12px;
+}
+
+.detail-header {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vlist {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.vlist-inner {
+  position: relative;
+  min-width: 100%;
+  width: max-content;
+}
+
+.vrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.diff {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+}
+
+.diff-row {
+  display: flex;
+  height: 100%;
+  line-height: 20px;
+  white-space: pre;
+}
+
+.diff-num {
+  width: 48px;
+  flex: none;
+  padding-right: 8px;
+  text-align: right;
+  color: var(--fg-muted);
+  user-select: none;
+}
+
+.diff-marker {
+  width: 16px;
+  flex: none;
+  user-select: none;
+}
+
+.diff-add {
+  background: var(--diff-add-bg);
+}
+
+.diff-delete {
+  background: var(--diff-del-bg);
+}
+
+.diff-hunk {
+  background: var(--diff-hunk-bg);
+  color: var(--fg-muted);
+  padding-left: 112px;
+}
+
+/* Line staging: a checkbox column on the left of hunks and changed lines. */
+.diff-stageable {
+  padding-left: 0;
+}
+
+.diff-stageable .diff-hunk-text {
+  padding-left: 112px;
+}
+
+.diff-gutter {
+  width: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diff-gutter input {
+  margin: 0;
+}
+
+.diff-eof {
+  color: var(--danger);
+  padding-left: 4px;
+}
+
+.commit-row {
+  height: 100%;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  cursor: default;
+}
+
+.commit-row:hover {
+  background: var(--bg-subtle);
+}
+
+.commit-row.selected {
+  background: var(--selection);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.commit-summary,
+.commit-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-meta {
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.commit-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.commit-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.commit-header h2 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+
+.commit-header p {
+  margin: 4px 0;
+}
+
+.commit-body {
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow: auto;
+}
+
+.commit-split {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.commit-files {
+  width: 260px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+/* Narrow windows: the file list goes above the diff instead of squeezing it. */
+@media (max-width: 1000px) {
+  .commit-split {
+    flex-direction: column;
+  }
+
+  .commit-files {
+    width: auto;
+    max-height: 30%;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.picker-section {
+  margin: 0;
+  padding: 6px 12px 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+}
+
+.picker-list-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.picker-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.commit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.commit-box input,
+.commit-box textarea,
+.form input,
+.form select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.commit-box textarea {
+  resize: vertical;
+}
+
+.commit-box button {
+  width: 100%;
+}
+
+/* At most two lines however long the branch name; the full text is in the tooltip. */
+.commit-button {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--fg);
+  font-weight: 400;
+  border-color: var(--border);
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 400;
+  text-decoration: underline;
+  width: auto;
+}
+
+.commit-hint {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 360px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+.context-menu button {
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 400;
+  text-align: left;
+}
+
+.context-menu button:hover:not(:disabled),
+.context-menu button:focus-visible {
+  background: var(--bg-subtle);
+}
+
+button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 400;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--diff-hunk-bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.banner span {
+  flex: 1;
+}
+
+.choice {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 8px !important;
+  font-weight: 400 !important;
+}
+
+.choice span {
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-item:disabled {
+  opacity: 0.5;
+}
+
+.undo-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.undo-bar span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-box .undo-bar button {
+  width: auto;
+  padding: 2px 10px;
+}
+
+.sync-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 230px;
+  padding: 0 12px;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.sync-button.running progress {
+  flex: 1;
+  min-width: 60px;
+}
+
+.sync-button.running button {
+  padding: 2px 10px;
+}
+
+.sync-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+.form-error .error-details {
+  color: var(--fg);
+}
+
+.account-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ssh-fingerprint {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.ssh-key-accounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.account-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.account-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.clone-form {
+  width: min(560px, calc(100vw - 80px));
+}
+
+.clone-list-controls,
+.clone-path,
+.clone-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clone-filter,
+.clone-path input {
+  flex: 1;
+}
+
+.clone-progress progress {
+  flex: 1;
+}
+
+.clone-repo-list {
+  height: clamp(120px, 100vh - 400px, 260px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.clone-repo-list .picker-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.clone-repo-list [aria-selected="true"] > .picker-item {
+  background: var(--selection);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.clone-repo-desc {
+  font-size: 0.85rem;
+}
+
+.clone-empty {
+  padding: 24px 0;
+  text-align: center;
+}
+
+.badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.fingerprint {
+  padding: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.clone-protocol {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.clone-protocol legend {
+  float: left;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+.clone-protocol label {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+}
+
+.conflict-banner {
+  padding: 8px 12px;
+  background: var(--diff-hunk-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.conflict-banner p {
+  margin: 0 0 8px;
+}
+
+.conflict-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.conflict-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 0;
+}
+
+/* The file name gets its own line so it's never squeezed out by the buttons. */
+.conflict-path {
+  flex: 1 0 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
+}
+
+.conflict-list .muted {
+  flex: 1;
+}
+
+.settings-dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+  height: min(620px, calc(100vh - 32px));
+  overflow: hidden;
+}
+
+.settings-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.settings-nav-item {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.settings-nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--fg);
+}
+
+.settings-nav-item[aria-selected="true"] {
+  background: var(--bg-subtle);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.settings-nav-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.settings-panel {
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for focus rings and the scrollbar. */
+  padding: 2px 8px 12px 2px;
+}
+
+.settings-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-group {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.settings-group legend,
+.settings-group h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.form label.radio,
+label.radio {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+
+.settings-help {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.welcome {
+  width: min(480px, 90vw);
+}
+
+/* Keyboard-driven lists: a ring when focused from the keyboard. Rows show the selection. */
+.vlist:focus-visible,
+.commit-files:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.vlist:focus,
+.commit-files:focus {
+  outline-color: var(--accent);
+}
+
+.unpushed-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.pane-message button {
+  margin-top: 8px;
+}
+
+/* LFS file locks (v1.4). */
+.locks-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.lock-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 40%;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.lock-badge.theirs {
+  color: var(--danger);
+}
+
+.lock-owner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locks-list {
+  margin: 8px 0;
+  /* Room for the buttons' focus ring inside the scrolling list. */
+  padding: 0 4px;
+  list-style: none;
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.locks-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.locks-path {
+  flex: 1 0 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
+}
+
+.locks-list .muted {
+  flex: 1;
+}
+
+/* Binary and LFS file previews (v1.4). */
+.binary-preview {
+  padding: 16px;
+  overflow: auto;
+}
+
+.binary-preview p {
+  margin: 0 0 8px;
+}
+
+.binary-summary {
+  font-weight: 600;
+}
+
+.lfs-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: var(--accent-fg-weight);
+  font-size: 12px;
+}
+
+.image-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.image-side {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.image-side img,
+.image-missing {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  /* A checkerboard so transparent areas are visible in both themes. */
+  background: repeating-conic-gradient(var(--bg-subtle) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px;
+}
+
+/* Never enlarge a small image (it would blur); only shrink large ones. */
+.image-side img {
+  align-self: flex-start;
+}
+
+.image-missing {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  font-size: 12px;
+}
+
+/* Forgejo links (v1.4). */
+.pr-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+
+.pr-item .pr-pill {
+  margin-left: 0;
+}
+
+.commit-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+}
+
+.check-state {
+  font-weight: 600;
+}
+
+.check-success {
+  color: var(--added);
+}
+
+.check-failure {
+  color: var(--danger);
+}
+
+.check-pending,
+.check-warning {
+  color: var(--modified);
+}
