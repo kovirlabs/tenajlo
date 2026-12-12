@@ -39,8 +39,9 @@ fn refuse_case_twin(
     name: &str,
 ) -> Result<(), AppError> {
     match switch::case_twin(list, name) {
-        Some(twin) => Err(AppError::invalid_input(format!(
-            "There's already a branch named {twin}. Names that differ only in capital letters get mixed up on Windows and Mac, so choose another name or use {twin}."
+        Some(twin) => Err(AppError::invalid_input(crate::i18n::t_args(
+            "commands.branches.caseTwin",
+            &[("twin", twin)],
         ))),
         None => Ok(()),
     }
@@ -59,7 +60,7 @@ pub async fn switch_branch(
     let git = state.git()?;
     let list = branches::branches(&git, &root).await?;
     let target = switch::resolve_target(&list, &name).ok_or_else(|| {
-        AppError::invalid_input("That branch no longer exists. Try fetching first.")
+        AppError::invalid_input(crate::i18n::t("commands.branches.branchGoneFetch"))
     })?;
     if let switch::Target::Track { local, .. } = &target {
         branch_name::validate(&git, &root, local).await?;
@@ -67,9 +68,9 @@ pub async fn switch_branch(
     }
     let current = status::status(&git, &root).await?;
     if current.has_conflicts {
-        return Err(AppError::invalid_input(
-            "Resolve the conflicted files before switching branches.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.branches.resolveConflictsFirst",
+        )));
     }
     let has_changes = !current.files.is_empty();
     Ok(switch::switch(
@@ -96,12 +97,14 @@ pub async fn delete_branch(
     let git = state.git()?;
     let list = branches::branches(&git, &root).await?;
     let Some(branch) = list.local.iter().find(|b| b.name == name) else {
-        return Err(AppError::invalid_input("That branch no longer exists."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.branches.branchGone",
+        )));
     };
     if branch.is_current {
-        return Err(AppError::invalid_input(
-            "Switch to another branch before deleting this one.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.branches.switchBeforeDelete",
+        )));
     }
     Ok(switch::delete(&git, &root, &name, force).await?)
 }
@@ -136,7 +139,8 @@ pub async fn restore_saved_changes(
         Some(branch) => stash::find(&git, &root, &branch).await?,
         None => None,
     };
-    let saved = saved
-        .ok_or_else(|| AppError::invalid_input("There are no saved changes for this branch."))?;
+    let saved = saved.ok_or_else(|| {
+        AppError::invalid_input(crate::i18n::t("commands.branches.noSavedChanges"))
+    })?;
     Ok(stash::restore(&git, &root, &saved).await?)
 }

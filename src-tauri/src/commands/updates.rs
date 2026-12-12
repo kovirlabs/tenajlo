@@ -31,9 +31,9 @@ pub async fn check_for_update(app: AppHandle) -> Result<Option<AvailableUpdate>,
 #[specta::specta]
 pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<(), AppError> {
     if state.operations.any_running() {
-        return Err(AppError::invalid_input(
-            "Wait for the current fetch, pull, push or clone to finish, then install the update.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.updates.operationRunning",
+        )));
     }
     // Emit only when the percentage changes (once, if the size is unknown).
     let mut last: Option<Option<u8>> = None;
@@ -51,9 +51,9 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
     })
     .await?;
     if !installed {
-        return Err(AppError::invalid_input(
-            "You already have the newest Tenajlo.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.updates.upToDate",
+        )));
     }
     tracing::info!("update installed; restarting");
     app.restart()
@@ -66,5 +66,10 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
 pub fn open_release_page(app: AppHandle) -> Result<(), AppError> {
     app.opener()
         .open_url(RELEASES_URL, None::<&str>)
-        .map_err(|e| AppError::internal("Tenajlo couldn't open your web browser.", e.to_string()))
+        .map_err(|e| {
+            AppError::internal(
+                crate::i18n::t("commands.accounts.openBrowserFailed"),
+                e.to_string(),
+            )
+        })
 }

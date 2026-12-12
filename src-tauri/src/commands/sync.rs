@@ -45,9 +45,9 @@ pub async fn sync(
     background: bool,
 ) -> Result<(), AppError> {
     if background && request != SyncRequest::Fetch {
-        return Err(AppError::invalid_input(
-            "Only fetching runs in the background.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.sync.backgroundFetchOnly",
+        )));
     }
     let id = parse_id(&repo_id)?;
     check_op_id(&op_id)?;
@@ -149,9 +149,9 @@ async fn notify_new_commits(
         .repositories
         .into_iter()
         .find(|r| r.id == id.to_string())
-        .map_or_else(|| "your repository".to_owned(), |r| r.name);
+        .map(|r| r.name);
     if let Some(notice) = notifications::new_commits(
-        &name,
+        name.as_deref(),
         after.branch.name.as_deref(),
         remote,
         before.branch.behind,

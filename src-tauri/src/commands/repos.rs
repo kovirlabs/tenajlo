@@ -22,7 +22,13 @@ pub async fn add_local_repository(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Option<Repository>, AppError> {
-    let Some(dir) = pick(&app, "Add a local repository", Pick::Folder).await? else {
+    let Some(dir) = pick(
+        &app,
+        crate::i18n::t("commands.repos.pickFolderTitle"),
+        Pick::Folder,
+    )
+    .await?
+    else {
         return Ok(None);
     };
     let git = state.git()?;

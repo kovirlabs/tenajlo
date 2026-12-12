@@ -40,7 +40,9 @@ pub async fn sign_in(
     let base = normalize_base_url(&server)?;
     let token = Secret::new(token.trim().to_owned());
     if token.expose().is_empty() {
-        return Err(AppError::invalid_input("Paste your access token first."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.accounts.tokenMissing",
+        )));
     }
     let user = state.forgejo.current_user(&base, &token).await?;
     let base_url = crate::forgejo::address::base_string(&base);
@@ -54,9 +56,9 @@ pub async fn sign_in(
 #[tauri::command]
 #[specta::specta]
 pub async fn sign_out(state: State<'_, AppState>, id: String) -> Result<(), AppError> {
-    let id = id
-        .parse()
-        .map_err(|_| AppError::invalid_input("That account id isn't valid."))?;
+    let id = id.parse().map_err(|_| {
+        AppError::invalid_input(crate::i18n::t("commands.accounts.invalidAccountId"))
+    })?;
     state.accounts.sign_out(id).await?;
     state.repo_links.clear();
     Ok(())
@@ -70,7 +72,12 @@ pub fn open_token_settings(app: AppHandle, server: String) -> Result<(), AppErro
     let url = join(&base, "user/settings/applications");
     app.opener()
         .open_url(url.as_str(), None::<&str>)
-        .map_err(|e| AppError::internal("Tenajlo couldn't open your web browser.", e.to_string()))
+        .map_err(|e| {
+            AppError::internal(
+                crate::i18n::t("commands.accounts.openBrowserFailed"),
+                e.to_string(),
+            )
+        })
 }
 
 /// Name and email from the account's Forgejo profile, to prefill the git identity on first

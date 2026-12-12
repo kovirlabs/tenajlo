@@ -91,7 +91,9 @@ pub async fn publish_repository(
 ) -> Result<RemoteRepository, AppError> {
     let name = name.trim();
     if name.is_empty() {
-        return Err(AppError::invalid_input("Give the repository a name first."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.publish.nameMissing",
+        )));
     }
     let id = parse_id(&repo_id)?;
     let account = super::account(&state, &account_id)?;
@@ -101,18 +103,20 @@ pub async fn publish_repository(
     // Check everything local first, so nothing is created on the server for a repository
     // that can't be pushed.
     if !remote::list_remotes(&git, &root).await?.is_empty() {
-        return Err(AppError::invalid_input(
-            "This repository is already connected to a server.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.publish.alreadyConnected",
+        )));
     }
     let current = status::status(&git, &root).await?;
     if current.branch.tip.is_none() {
-        return Err(AppError::invalid_input(
-            "Make your first commit, then publish.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.publish.noCommits",
+        )));
     }
     if current.branch.name.is_none() {
-        return Err(AppError::invalid_input("Switch to a branch first."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.publish.detached",
+        )));
     }
 
     let token = state.accounts.usable_token(&account).await?;
@@ -154,9 +158,9 @@ async fn connect_origin(
         .await
         .map_err(|e| {
             AppError::internal(
-                format!(
-                    "Tenajlo created {} on the server but couldn't connect this repository to it.",
-                    created.full_name
+                crate::i18n::t_args(
+                    "commands.publish.connectFailed",
+                    &[("name", &created.full_name)],
                 ),
                 e.to_string(),
             )
@@ -170,26 +174,33 @@ fn create_error(
     owner: Owner<'_>,
     name: &str,
 ) -> AppError {
-    let place = match owner {
-        Owner::User => "your account".to_owned(),
-        Owner::Org(org) => org.to_owned(),
-    };
-    match err {
-        CreateRepoError::NotAllowed => AppError::invalid_input(format!(
-            "Your saved token can't create repositories in {place}. Create a new token with these permissions: {}.",
-            PUBLISH_SCOPES.join(", ")
-        )),
-        CreateRepoError::NoPermission => AppError::invalid_input(format!(
-            "You don't have permission to create repositories in {place}. Ask an owner of {place}, or publish to your own account."
-        )),
-        CreateRepoError::NameTaken => AppError::invalid_input(format!(
-            "There's already a repository named {name} in {place}. Choose another name."
-        )),
-        CreateRepoError::InvalidName => AppError::invalid_input(
-            "That name can't be used. Use letters, numbers, dashes (-), underscores (_) and dots (.), up to 100 characters, and don't end it with .git or .wiki.",
+    let scopes = PUBLISH_SCOPES.join(", ");
+    let message = match (err, owner) {
+        (CreateRepoError::NotAllowed, Owner::User) => crate::i18n::t_args(
+            "commands.publish.tokenCantCreateUser",
+            &[("scopes", &scopes)],
         ),
-        CreateRepoError::Api(e) => super::account_api_error(state, account, e),
-    }
+        (CreateRepoError::NotAllowed, Owner::Org(org)) => crate::i18n::t_args(
+            "commands.publish.tokenCantCreateOrg",
+            &[("org", org), ("scopes", &scopes)],
+        ),
+        (CreateRepoError::NoPermission, Owner::User) => {
+            crate::i18n::t("commands.publish.noPermissionUser")
+        }
+        (CreateRepoError::NoPermission, Owner::Org(org)) => {
+            crate::i18n::t_args("commands.publish.noPermissionOrg", &[("org", org)])
+        }
+        (CreateRepoError::NameTaken, Owner::User) => {
+            crate::i18n::t_args("commands.publish.nameTakenUser", &[("name", name)])
+        }
+        (CreateRepoError::NameTaken, Owner::Org(org)) => crate::i18n::t_args(
+            "commands.publish.nameTakenOrg",
+            &[("name", name), ("org", org)],
+        ),
+        (CreateRepoError::InvalidName, _) => crate::i18n::t("commands.publish.invalidName"),
+        (CreateRepoError::Api(e), _) => return super::account_api_error(state, account, e),
+    };
+    AppError::invalid_input(message)
 }
 
 #[cfg(test)]
