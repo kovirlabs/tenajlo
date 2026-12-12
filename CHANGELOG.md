@@ -6,11 +6,16 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-12
+
 ### Added
 
-- **Language setting.** Settings → Appearance has a **Language** menu. Tenajlo uses the same
-  language as your computer unless you pick another, and switches at once, without a restart.
-  Tenajlo is available in English, German, Spanish, French and Simplified Chinese. The translations are new: corrections are welcome (see CONTRIBUTING.md).
+- **Tenajlo in your language.** Tenajlo is available in English, German, Spanish, French and
+  Simplified Chinese: every screen, dialog, notification and error message, including Git's
+  progress while cloning or syncing, and dates. It uses the same language as your computer
+  unless you pick another in Settings → Appearance → **Language**, and switches at once,
+  without a restart. The translations are new: corrections are welcome (see
+  CONTRIBUTING.md).
 - **Open in Tenajlo links.** A `tenajlo://clone?url=…` link opens Tenajlo (or brings the
   running copy to the front) with the Clone dialog on the **URL** tab and the address filled
   in. Forgejo administrators can add **Open with Tenajlo** to every repository's clone menu
@@ -243,7 +248,8 @@ First public release:
   theme.
 - First-run welcome, plain-language error messages, daily log files.
 
-[Unreleased]: https://github.com/kovirlabs/tenajlo/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/kovirlabs/tenajlo/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/kovirlabs/tenajlo/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/kovirlabs/tenajlo/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/kovirlabs/tenajlo/compare/v1.2.0...v1.4.0
 [1.2.0]: https://github.com/kovirlabs/tenajlo/compare/v1.1.3...v1.2.0
