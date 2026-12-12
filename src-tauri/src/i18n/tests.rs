@@ -32,18 +32,30 @@ fn matches_os_tags() {
 
 #[test]
 fn chinese_means_simplified_unless_traditional() {
-    // zh-Hans isn't bundled yet, so every Chinese tag finds nothing; Traditional never matches.
     for tag in ["zh-Hant-TW", "zh_TW", "zh-HK", "zh-MO"] {
         assert_eq!(match_locale(tag), None, "{tag}");
     }
-    let simplified = if is_supported("zh-Hans") {
-        Some("zh-Hans")
-    } else {
-        None
-    };
     for tag in ["zh-CN", "zh-Hans-CN", "zh_SG", "zh"] {
-        assert_eq!(match_locale(tag), simplified, "{tag}");
+        assert_eq!(match_locale(tag), Some("zh-Hans"), "{tag}");
     }
+}
+
+#[test]
+fn matches_the_bundled_languages() {
+    assert_eq!(match_locale("de-AT"), Some("de"));
+    assert_eq!(match_locale("es_MX.UTF-8"), Some("es"));
+    assert_eq!(match_locale("fr-CA"), Some("fr"));
+    assert_eq!(resolve(None, tags(&["pt-BR", "fr-BE", "en-US"])), "fr");
+    assert_eq!(resolve(Some("de"), tags(&["fr-FR"])), "de");
+}
+
+#[test]
+fn every_language_names_itself() {
+    let names: Vec<String> = info().available.into_iter().map(|l| l.name).collect();
+    assert_eq!(
+        names,
+        ["English", "Deutsch", "Español", "Français", "简体中文"]
+    );
 }
 
 #[test]
