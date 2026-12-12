@@ -108,5 +108,5 @@ fn repo_file(state: &AppState, repo_id: &str, path: &str) -> Result<PathBuf, App
 }
 
 fn open_failed(details: String) -> AppError {
-    AppError::internal("Tenajlo couldn't open that file.", details)
+    AppError::internal(crate::i18n::t("commands.merge.openFileFailed"), details)
 }

@@ -3,6 +3,7 @@ import { useIdentityForm } from "../hooks/useIdentityForm";
 import { IdentityFields } from "./IdentityFields";
 import { InlineError } from "./InlineError";
 import { Modal } from "./Modal";
+import { useT } from "../i18n";
 
 type Props = {
   open: boolean;
@@ -14,9 +15,10 @@ type Props = {
 /** Asks for name and email and saves them to the global git config after explicit confirmation. */
 export function IdentityDialog({ open, initial, onClose, onSaved }: Props) {
   const form = useIdentityForm(() => Promise.resolve(initial));
+  const { t } = useT();
 
   return (
-    <Modal open={open} title="Who's making these commits?" onClose={onClose}>
+    <Modal open={open} title={t("identityDialog.title")} onClose={onClose}>
       <form
         className="form"
         onSubmit={(e) => {
@@ -24,19 +26,16 @@ export function IdentityDialog({ open, initial, onClose, onSaved }: Props) {
           if (form.valid) void form.save().then((ok) => ok && onSaved());
         }}
       >
-        <p>Git records a name and email on every commit you make.</p>
+        <p>{t("identityDialog.intro")}</p>
         <IdentityFields form={form} autoFocus />
-        <p className="muted">
-          This saves your name and email to your global Git settings, so every repository on this
-          computer will use them.
-        </p>
+        <p className="muted">{t("identityDialog.globalNote")}</p>
         <InlineError error={form.error} />
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" disabled={!form.valid || form.saving}>
-            Save
+            {t("common.save")}
           </button>
         </div>
       </form>

@@ -3,6 +3,7 @@ import type { AppError, SavedSecretInfo } from "../../bindings";
 import { forgetSavedSecret, listSavedSecrets } from "../../api/savedSecrets";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
 import { InlineError } from "../InlineError";
+import { useT } from "../../i18n";
 
 /**
  * Settings → Passwords: what the user ticked "Remember" for in a sign-in or SSH passphrase
@@ -12,6 +13,7 @@ export function PasswordsPanel() {
   const [saved, setSaved] = useState<SavedSecretInfo[] | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [reload, setReload] = useState(0);
+  const { t } = useT();
 
   useAsyncEffect(
     async (live) => {
@@ -30,11 +32,8 @@ export function PasswordsPanel() {
 
   return (
     <div className="form">
-      <p>
-        Passwords and SSH key passphrases you chose to remember. They&apos;re kept in this
-        computer&apos;s password store. Access tokens for your Forgejo accounts are under Accounts.
-      </p>
-      {saved?.length === 0 && <p className="muted">Nothing is remembered yet.</p>}
+      <p>{t("passwordsPanel.intro")}</p>
+      {saved?.length === 0 && <p className="muted">{t("passwordsPanel.empty")}</p>}
       {saved && saved.length > 0 && (
         <ul className="account-list">
           {saved.map((s) => (
@@ -43,17 +42,17 @@ export function PasswordsPanel() {
                 {s.type === "Login" ? (
                   <>
                     <strong>{s.username}</strong>
-                    <div className="muted">Password for {s.host}</div>
+                    <div className="muted">{t("passwordsPanel.passwordFor", { host: s.host })}</div>
                   </>
                 ) : (
                   <>
                     <strong>{baseName(s.key)}</strong>
-                    <div className="muted">Passphrase for the SSH key {s.key}</div>
+                    <div className="muted">{t("passwordsPanel.passphraseFor", { key: s.key })}</div>
                   </>
                 )}
               </div>
               <button type="button" className="secondary" onClick={() => void forget(s.id)}>
-                Forget
+                {t("passwordsPanel.forget")}
               </button>
             </li>
           ))}

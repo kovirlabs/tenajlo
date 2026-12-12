@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { create } from "zustand";
 import type { LanguageInfo, LanguageOption } from "../bindings";
+import { fillNodes } from "./rich";
 import {
   ENGLISH,
   translate,
@@ -42,7 +43,10 @@ export function tn(key: CountKey, count: number, args?: Args): string {
   return translateCount(useLanguageStore.getState().lang, key, count, args);
 }
 
-/** `t` and `tn` for components; they re-render when the language changes. */
+/**
+ * `t` and `tn` for components; they re-render when the language changes. `tx` fills
+ * placeholders with React nodes (bold names, links) so a sentence stays one key.
+ */
 export function useT() {
   const lang = useLanguageStore((s) => s.lang);
   return useMemo(
@@ -50,6 +54,8 @@ export function useT() {
       lang,
       t: (key: MessageKey, args?: Args) => translate(lang, key, args),
       tn: (key: CountKey, count: number, args?: Args) => translateCount(lang, key, count, args),
+      tx: (key: MessageKey, args: Record<string, ReactNode>) =>
+        fillNodes(translate(lang, key), args),
     }),
     [lang],
   );

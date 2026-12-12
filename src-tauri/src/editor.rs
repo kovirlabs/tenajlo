@@ -38,7 +38,7 @@ pub fn options() -> Vec<EditorOption> {
     let mut out = vec![
         EditorOption {
             editor: Editor::SystemDefault,
-            label: "The file's default app".into(),
+            label: crate::i18n::t("editor.systemDefault"),
             available: true,
         },
         EditorOption {

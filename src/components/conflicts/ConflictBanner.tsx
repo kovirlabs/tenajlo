@@ -4,12 +4,41 @@ import { openRepoFile } from "../../api/merge";
 import { useConflictStore } from "../../stores/conflictStore";
 import { useUiStore } from "../../stores/uiStore";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { t, tn, useT, type MessageKey } from "../../i18n";
 
-const NAMES: Record<OperationKind, string> = {
-  Merge: "merge",
-  Rebase: "rebase",
-  CherryPick: "cherry-pick",
-  Revert: "revert",
+type OperationText = {
+  startedOutside: MessageKey;
+  abort: MessageKey;
+  abortTitle: MessageKey;
+  abortBody: MessageKey;
+};
+
+/** One full sentence per operation: articles and genders differ by noun in other languages. */
+const TEXT: Record<OperationKind, OperationText> = {
+  Merge: {
+    startedOutside: "conflictBanner.merge.startedOutside",
+    abort: "conflictBanner.merge.abort",
+    abortTitle: "conflictBanner.merge.abortTitle",
+    abortBody: "conflictBanner.merge.abortBody",
+  },
+  Rebase: {
+    startedOutside: "conflictBanner.rebase.startedOutside",
+    abort: "conflictBanner.rebase.abort",
+    abortTitle: "conflictBanner.rebase.abortTitle",
+    abortBody: "conflictBanner.rebase.abortBody",
+  },
+  CherryPick: {
+    startedOutside: "conflictBanner.cherryPick.startedOutside",
+    abort: "conflictBanner.cherryPick.abort",
+    abortTitle: "conflictBanner.cherryPick.abortTitle",
+    abortBody: "conflictBanner.cherryPick.abortBody",
+  },
+  Revert: {
+    startedOutside: "conflictBanner.revert.startedOutside",
+    abort: "conflictBanner.revert.abort",
+    abortTitle: "conflictBanner.revert.abortTitle",
+    abortBody: "conflictBanner.revert.abortBody",
+  },
 };
 
 /** Shown while a merge (or a rebase started elsewhere) is in progress (spec §8.1). */
@@ -19,20 +48,20 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
   const abort = useConflictStore((s) => s.abort);
   const [confirmAbort, setConfirmAbort] = useState(false);
   const [confirmMarkers, setConfirmMarkers] = useState<ConflictedFile | null>(null);
+  const { t, tn, tx } = useT();
   const operation = state?.operation ?? null;
   if (!state || (!operation && state.conflicts.length === 0)) return null;
 
-  const name = operation ? NAMES[operation] : "operation";
-  let heading: string;
+  const text = operation ? TEXT[operation] : null;
+  let heading = t("conflictBanner.someConflicts");
   if (state.conflicts.length > 0) {
-    heading =
-      operation === "Merge"
-        ? `Resolve ${state.conflicts.length === 1 ? "this conflict" : `these ${state.conflicts.length} conflicts`} to finish merging the server's changes.`
-        : "Some files have conflicts.";
+    if (operation === "Merge")
+      heading = tn("conflictBanner.resolveToMerge", state.conflicts.length);
   } else if (operation === "Merge") {
-    heading = "All conflicts are resolved. Commit to finish the merge.";
-  } else {
-    heading = `A ${name} started outside Tenajlo is in progress. Finish it in a terminal, or abort it.`;
+    heading = t("conflictBanner.allResolved");
+  } else if (text) {
+    // With no conflicts left, an operation is always in progress here (see the early return).
+    heading = t(text.startedOutside);
   }
 
   const open = async (path: string) => {
@@ -41,7 +70,7 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
   };
 
   return (
-    <section className="conflict-banner" role="region" aria-label="Conflicts">
+    <section className="conflict-banner" role="region" aria-label={t("conflictBanner.region")}>
       <p>
         <strong>{heading}</strong>
       </p>
@@ -54,42 +83,41 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
               </span>
               <span className="muted">{describe(f)}</span>
               <button type="button" className="secondary" onClick={() => void open(f.path)}>
-                Open
+                {t("common.open")}
               </button>
               <button
                 type="button"
                 onClick={() => (f.markers ? setConfirmMarkers(f) : void markResolved([f.path]))}
               >
-                Mark resolved
+                {t("conflictBanner.markResolved")}
               </button>
             </li>
           ))}
         </ul>
       )}
-      {operation && (
+      {text && (
         <button type="button" className="secondary" onClick={() => setConfirmAbort(true)}>
-          Abort {name}
+          {t(text.abort)}
         </button>
       )}
-      <ConfirmDialog
-        open={confirmAbort}
-        title={`Abort the ${name}?`}
-        confirmLabel={`Abort ${name}`}
-        onCancel={() => setConfirmAbort(false)}
-        onConfirm={() => {
-          setConfirmAbort(false);
-          void abort();
-        }}
-      >
-        <p>
-          Your branch goes back to how it was before the {name} started. Any conflicts you've
-          already resolved will be lost.
-        </p>
-      </ConfirmDialog>
+      {text && (
+        <ConfirmDialog
+          open={confirmAbort}
+          title={t(text.abortTitle)}
+          confirmLabel={t(text.abort)}
+          onCancel={() => setConfirmAbort(false)}
+          onConfirm={() => {
+            setConfirmAbort(false);
+            void abort();
+          }}
+        >
+          <p>{t(text.abortBody)}</p>
+        </ConfirmDialog>
+      )}
       <ConfirmDialog
         open={confirmMarkers !== null}
-        title="This file still has conflict markers"
-        confirmLabel="Mark resolved anyway"
+        title={t("conflictBanner.markersTitle")}
+        confirmLabel={t("conflictBanner.markResolvedAnyway")}
         onCancel={() => setConfirmMarkers(null)}
         onConfirm={() => {
           const file = confirmMarkers;
@@ -98,9 +126,10 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
         }}
       >
         <p>
-          <code>{confirmMarkers?.path}</code> still contains lines starting with{" "}
-          <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>. Edit the file to keep the right version of each
-          conflicting part first, unless those lines belong there.
+          {tx("conflictBanner.markersBody", {
+            path: <code>{confirmMarkers?.path}</code>,
+            marker: <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>,
+          })}
         </p>
       </ConfirmDialog>
     </section>
@@ -108,7 +137,7 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
 }
 
 function describe(f: ConflictedFile): string {
-  if (f.markers === null) return "Conflicted";
-  if (f.markers === 0) return "No conflict markers left";
-  return f.markers === 1 ? "1 conflict" : `${f.markers} conflicts`;
+  if (f.markers === null) return t("conflictBanner.conflicted");
+  if (f.markers === 0) return t("conflictBanner.noMarkersLeft");
+  return tn("conflictBanner.conflicts", f.markers);
 }

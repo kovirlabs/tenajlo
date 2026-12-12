@@ -58,3 +58,19 @@ describe("locale files", () => {
     });
   }
 });
+
+describe("fillNodes", () => {
+  it("puts nodes into placeholders", async () => {
+    const { fillNodes } = await import("./rich");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const html = renderToStaticMarkup(
+      createElement(
+        "p",
+        null,
+        fillNodes("Signing in as {user} {other}", { user: createElement("strong", null, "ana") }),
+      ),
+    );
+    expect(html).toBe("<p>Signing in as <strong>ana</strong> {other}</p>");
+  });
+});

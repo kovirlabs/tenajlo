@@ -7,6 +7,7 @@ import { copyText } from "../lib/clipboard";
 import { formatRelative } from "../lib/time";
 import { useForgejoStore } from "../stores/forgejoStore";
 import { useHistoryStore } from "../stores/historyStore";
+import { useT } from "../i18n";
 
 const ROW_HEIGHT = 52;
 
@@ -22,10 +23,15 @@ export function HistoryList() {
   const loadMore = useHistoryStore((s) => s.loadMore);
   const idPrefix = useId();
   const [menu, setMenu] = useState<Menu>(null);
+  const { t } = useT();
 
   if (error && commits.length === 0) return <p className="pane-message">{error.message}</p>;
   if (commits.length === 0) {
-    return <p className="pane-message muted">{loading ? "Loading…" : "No commits yet."}</p>;
+    return (
+      <p className="pane-message muted">
+        {loading ? t("historyList.loading") : t("historyList.noCommits")}
+      </p>
+    );
   }
 
   const active = commits.findIndex((c) => c.sha === selectedSha);
@@ -46,7 +52,7 @@ export function HistoryList() {
     <>
       <VirtualList
         role="listbox"
-        ariaLabel="Commits"
+        ariaLabel={t("historyList.commits")}
         items={commits}
         rowHeight={ROW_HEIGHT}
         onNearEnd={loadMore}
@@ -71,11 +77,14 @@ export function HistoryList() {
           x={menu.x}
           y={menu.y}
           items={[
-            { label: "Copy commit ID", onSelect: () => void copyText(menu.commit.sha) },
+            {
+              label: t("historyList.copyCommitId"),
+              onSelect: () => void copyText(menu.commit.sha),
+            },
             ...(linked && !menu.commit.unpushed
               ? [
                   {
-                    label: "View on Forgejo",
+                    label: t("historyList.viewOnForgejo"),
                     onSelect: () =>
                       void useForgejoStore
                         .getState()
@@ -100,6 +109,7 @@ type RowProps = {
 };
 
 function CommitRow({ id, commit, selected, onSelect, onContextMenu }: RowProps) {
+  const { t } = useT();
   return (
     <div
       id={id}
@@ -109,14 +119,13 @@ function CommitRow({ id, commit, selected, onSelect, onContextMenu }: RowProps) 
       onClick={onSelect}
       onContextMenu={onContextMenu}
     >
-      <div className="commit-summary">{commit.summary || <em>(no message)</em>}</div>
+      <div className="commit-summary">
+        {commit.summary || <em>{t("historyList.noMessage")}</em>}
+      </div>
       <div className="commit-meta muted">
         {commit.unpushed && (
-          <span
-            className="unpushed-badge"
-            title="This commit is only on your computer. Push to share it."
-          >
-            Not pushed
+          <span className="unpushed-badge" title={t("historyList.notPushedTitle")}>
+            {t("historyList.notPushed")}
           </span>
         )}
         {commit.authorName} · {formatRelative(commit.authorDate)}

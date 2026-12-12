@@ -5,12 +5,14 @@ import { useChangesStore } from "../../stores/changesStore";
 import { Modal } from "../Modal";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
 import { useDialog } from "../../hooks/useDialog";
+import { useT } from "../../i18n";
 
 /** "New branch…" — created from the current commit; local changes come along. */
 export function NewBranchDialog() {
   const { open, close } = useDialog("newBranch");
   const mutate = useChangesStore((s) => s.mutate);
   const from = useChangesStore((s) => s.status?.branch.name);
+  const { t, tx } = useT();
   const [name, setName] = useState("");
   const [preview, setPreview] = useState("");
   // The existing branch `name` would clash with: the same name, or one that differs only in
@@ -49,7 +51,7 @@ export function NewBranchDialog() {
   };
 
   return (
-    <Modal open={open} title="Create a branch" onClose={close}>
+    <Modal open={open} title={t("newBranchDialog.title")} onClose={close}>
       <form
         className="form"
         onSubmit={(e) => {
@@ -58,7 +60,7 @@ export function NewBranchDialog() {
         }}
       >
         <label>
-          Name
+          {t("newBranchDialog.name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -70,26 +72,28 @@ export function NewBranchDialog() {
         </label>
         {name.trim() !== "" && preview !== name.trim() && (
           <p className="muted">
-            Will be created as <code>{preview || "(no valid characters)"}</code>
+            {tx("newBranchDialog.willBeCreatedAs", {
+              name: <code>{preview || t("newBranchDialog.noValidCharacters")}</code>,
+            })}
           </p>
         )}
         {existing !== null && (
           <p className="form-error" role="alert">
-            A branch named <code>{existing}</code> already exists.
-            {existing !== preview &&
-              " Names that differ only in capital letters get mixed up on Windows and Mac."}
+            {tx("newBranchDialog.alreadyExists", { name: <code>{existing}</code> })}
+            {existing !== preview && ` ${t("newBranchDialog.caseClash")}`}
           </p>
         )}
         <p className="muted">
-          Starts from {from ? <strong>{from}</strong> : "the current commit"}. Your uncommitted
-          changes come with you.
+          {from
+            ? tx("newBranchDialog.startsFromBranch", { branch: <strong>{from}</strong> })
+            : t("newBranchDialog.startsFromCommit")}
         </p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={close}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" disabled={!preview || existing !== null}>
-            Create branch
+            {t("newBranchDialog.create")}
           </button>
         </div>
       </form>

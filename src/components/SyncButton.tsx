@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SyncRequest, SyncState } from "../bindings";
+import { t, tn, useT, type MessageKey } from "../i18n";
 import { formatProgress } from "../lib/progress";
 import { formatRelative } from "../lib/time";
 import { useSyncStore } from "../stores/syncStore";
@@ -14,8 +15,6 @@ type Label = {
   badge?: string;
 };
 
-const commits = (n: number) => `${n} ${n === 1 ? "commit" : "commits"}`;
-
 /**
  * Spec §8.1 (v1.4): the button says what it will do, not the git verb: Check for changes /
  * Get 3 commits / Send 2 commits / Publish branch. The tooltip names the git command. A
@@ -25,53 +24,59 @@ export function syncLabel(state: SyncState): Label | null {
   const { action, ahead, behind, lastFetched } = state;
   const checked =
     lastFetched === null
-      ? "Never checked"
-      : `Checked ${formatRelative(new Date(lastFetched * 1000).toISOString())}`;
+      ? t("syncButton.neverChecked")
+      : t("syncButton.checked", {
+          when: formatRelative(new Date(lastFetched * 1000).toISOString()),
+        });
   switch (action.type) {
     case "NoRemote":
       return null;
     case "Publish":
       return {
         request: "Publish",
-        title: "Publish branch",
-        detail: `Put this branch on ${action.remote}`,
-        tooltip: `This branch is only on your computer. Click to put it on ${action.remote} (git push).`,
+        title: t("syncButton.publishBranch"),
+        detail: t("syncButton.publishBranchDetail", { remote: action.remote }),
+        tooltip: t("syncButton.publishBranchTooltip", { remote: action.remote }),
       };
     case "Pull":
       return {
         request: "Pull",
-        title: `Get ${commits(behind)}`,
+        title: tn("syncButton.getCommits", behind),
         detail: checked,
         badge: ahead > 0 ? `↓${behind} ↑${ahead}` : `↓${behind}`,
         tooltip:
           ahead > 0
-            ? `${action.remote} has ${commits(behind)} you don't have, and you have ${commits(ahead)} it doesn't. Click to get theirs first; then you can send yours (git pull).`
-            : `Your branch is ${commits(behind)} behind ${action.remote}. Click to get ${behind === 1 ? "it" : "them"} (git pull).`,
+            ? t("syncButton.divergedTooltip", {
+                remote: action.remote,
+                behind: tn("syncButton.commits", behind),
+                ahead: tn("syncButton.commits", ahead),
+              })
+            : tn("syncButton.pullTooltip", behind, { remote: action.remote }),
       };
     case "Push":
       return {
         request: "Push",
-        title: `Send ${commits(ahead)}`,
+        title: tn("syncButton.sendCommits", ahead),
         detail: checked,
         badge: `↑${ahead}`,
-        tooltip: `You have ${commits(ahead)} that ${ahead === 1 ? "isn't" : "aren't"} on ${action.remote} yet. Click to send ${ahead === 1 ? "it" : "them"} (git push).`,
+        tooltip: tn("syncButton.pushTooltip", ahead, { remote: action.remote }),
       };
     case "Fetch":
       return {
         request: "Fetch",
-        title: "Check for changes",
+        title: t("syncButton.checkForChanges"),
         detail: checked,
-        tooltip: `Ask ${action.remote} whether anyone has sent new commits. Nothing in your files changes (git fetch).`,
+        tooltip: t("syncButton.fetchTooltip", { remote: action.remote }),
       };
   }
 }
 
-const RUNNING_TITLE: Record<SyncRequest, string> = {
-  Fetch: "Checking…",
-  Pull: "Getting commits…",
-  PullMerge: "Merging…",
-  Push: "Sending…",
-  Publish: "Publishing…",
+const RUNNING_TITLE: Record<SyncRequest, MessageKey> = {
+  Fetch: "syncButton.checking",
+  Pull: "syncButton.gettingCommits",
+  PullMerge: "syncButton.merging",
+  Push: "syncButton.sending",
+  Publish: "syncButton.publishing",
 };
 
 /** Re-renders once a minute, so "Checked 3 minutes ago" keeps up between fetches (with
@@ -86,6 +91,7 @@ function useMinuteTick() {
 
 export function SyncButton() {
   useMinuteTick();
+  const { t } = useT();
   const state = useSyncStore((s) => s.state);
   const running = useSyncStore((s) => s.running);
   const run = useSyncStore((s) => s.run);
@@ -97,11 +103,11 @@ export function SyncButton() {
       <div className="sync-button running" role="status" aria-live="polite">
         <span className="toolbar-label">
           <small>{formatProgress(p)}</small>
-          <span className="toolbar-value">{RUNNING_TITLE[running.request]}</span>
+          <span className="toolbar-value">{t(RUNNING_TITLE[running.request])}</span>
         </span>
-        <progress max={100} value={p?.percent ?? undefined} aria-label="Progress" />
+        <progress max={100} value={p?.percent ?? undefined} aria-label={t("syncButton.progress")} />
         <button type="button" className="secondary" onClick={cancel}>
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     );
@@ -112,12 +118,12 @@ export function SyncButton() {
       <button
         type="button"
         className="toolbar-button sync-button"
-        title="Put this repository on a Forgejo server"
+        title={t("syncButton.publishRepositoryTooltip")}
         onClick={() => useUiStore.getState().openDialog("publishRepository")}
       >
         <span className="toolbar-label">
-          <small>Not on a server yet</small>
-          <span className="toolbar-value">Publish repository</span>
+          <small>{t("syncButton.notOnServer")}</small>
+          <span className="toolbar-value">{t("syncButton.publishRepository")}</span>
         </span>
       </button>
     );

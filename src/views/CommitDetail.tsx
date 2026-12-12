@@ -8,6 +8,7 @@ import { listKeyHandler } from "../hooks/listKeys";
 import { copyText } from "../lib/clipboard";
 import { useHistoryStore } from "../stores/historyStore";
 import { DiffPane } from "./DiffPane";
+import { useT } from "../i18n";
 
 export function CommitDetail({ repoId }: { repoId: string }) {
   const commit = useHistoryStore((s) => s.commits.find((c) => c.sha === s.selectedSha));
@@ -16,8 +17,9 @@ export function CommitDetail({ repoId }: { repoId: string }) {
   const selectFile = useHistoryStore((s) => s.selectFile);
   const idPrefix = useId();
   const [copied, setCopied] = useState<string | null>(null);
+  const { t, lang } = useT();
 
-  if (!commit) return <p className="pane-message muted">Select a commit to see its changes.</p>;
+  if (!commit) return <p className="pane-message muted">{t("commitDetail.selectCommit")}</p>;
 
   const active = files?.findIndex((f) => f.path === selectedFile?.path) ?? -1;
   const onKeyDown = listKeyHandler({
@@ -42,18 +44,21 @@ export function CommitDetail({ repoId }: { repoId: string }) {
   return (
     <div className="commit-detail">
       <header className="commit-header">
-        <h2>{commit.summary || "(no message)"}</h2>
+        <h2>{commit.summary || t("commitDetail.noMessage")}</h2>
         {commit.body && <p className="commit-body">{commit.body}</p>}
         <p className="muted">
-          {commit.authorName} committed {new Date(commit.authorDate).toLocaleString()} ·{" "}
-          <code title={commit.sha}>{commit.shortSha}</code>{" "}
+          {t("commitDetail.committedBy", {
+            author: commit.authorName,
+            date: new Date(commit.authorDate).toLocaleString(lang),
+          })}{" "}
+          · <code title={commit.sha}>{commit.shortSha}</code>{" "}
           <button
             type="button"
             className="link"
-            title="Copy the full commit ID"
+            title={t("commitDetail.copyIdTitle")}
             onClick={() => void copy()}
           >
-            {copied === commit.sha ? "Copied" : "Copy ID"}
+            {copied === commit.sha ? t("commitDetail.copied") : t("commitDetail.copyId")}
           </button>
         </p>
         <CommitChecksLine repoId={repoId} commit={commit} />
@@ -61,14 +66,16 @@ export function CommitDetail({ repoId }: { repoId: string }) {
       <div className="commit-split">
         <ul
           role="listbox"
-          aria-label="Files in commit"
+          aria-label={t("commitDetail.filesInCommit")}
           className="file-list commit-files"
           tabIndex={files?.length ? 0 : undefined}
           aria-activedescendant={active >= 0 ? `${idPrefix}-${active}` : undefined}
           onKeyDown={onKeyDown}
         >
-          {files === null && <li className="pane-message muted">Loading…</li>}
-          {files?.length === 0 && <li className="pane-message muted">No file changes.</li>}
+          {files === null && <li className="pane-message muted">{t("commitDetail.loading")}</li>}
+          {files?.length === 0 && (
+            <li className="pane-message muted">{t("commitDetail.noFileChanges")}</li>
+          )}
           {files?.map((f, i) => (
             <li
               key={f.path}
@@ -107,7 +114,7 @@ export function CommitDetail({ repoId }: { repoId: string }) {
                   }
                 : null
             }
-            empty="Select a file to see its changes."
+            empty={t("commitDetail.selectFile")}
           />
         </div>
       </div>

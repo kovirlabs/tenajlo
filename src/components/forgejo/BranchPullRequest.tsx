@@ -1,12 +1,17 @@
 import { useChangesStore } from "../../stores/changesStore";
 import { useForgejoStore } from "../../stores/forgejoStore";
+import { useT } from "../../i18n";
 
 /** "#12" next to the branch name when it has an open pull request. */
 export function PullRequestPill() {
   const pull = useForgejoStore((s) => s.link?.pull ?? null);
+  const { t } = useT();
   if (!pull) return null;
   return (
-    <span className="pr-pill" title={`Pull request #${pull.number}: ${pull.title}`}>
+    <span
+      className="pr-pill"
+      title={t("branchPullRequest.pillTitle", { number: pull.number, title: pull.title })}
+    >
       #{pull.number}
     </span>
   );
@@ -20,6 +25,7 @@ export function BranchPullRequestSection({ close }: { close: () => void }) {
   const link = useForgejoStore((s) => s.link);
   const branch = useForgejoStore((s) => s.branch);
   const open = useForgejoStore((s) => s.open);
+  const { t } = useT();
   const pushed = useChangesStore((s) => {
     const b = s.status?.branch;
     return Boolean(b?.upstream && !b.upstreamGone);
@@ -33,7 +39,7 @@ export function BranchPullRequestSection({ close }: { close: () => void }) {
       <button
         type="button"
         className="picker-item pr-item"
-        title={`Open pull request #${number} on Forgejo`}
+        title={t("branchPullRequest.openTitle", { number })}
         onClick={() => {
           close();
           void open({ type: "PullRequest", number });
@@ -49,20 +55,20 @@ export function BranchPullRequestSection({ close }: { close: () => void }) {
       <button
         type="button"
         className="picker-item"
-        title={`Compare ${head} with ${link.defaultBranch} on Forgejo`}
+        title={t("branchPullRequest.compareTitle", { head, base: link.defaultBranch })}
         onClick={() => {
           close();
           void open({ type: "NewPullRequest", branch: head });
         }}
       >
-        Create pull request…
+        {t("branchPullRequest.create")}
       </button>
     );
   }
   if (!item) return null;
   return (
     <section>
-      <h3 className="picker-section">Pull request</h3>
+      <h3 className="picker-section">{t("branchPullRequest.heading")}</h3>
       <ul className="picker-list-plain">
         <li>{item}</li>
       </ul>

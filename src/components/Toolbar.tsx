@@ -1,4 +1,5 @@
 import mark from "../../src-tauri/app-icon.svg";
+import { useT } from "../i18n";
 import { useSelectedRepository } from "../stores/repoStore";
 import { useUiStore } from "../stores/uiStore";
 import { BranchDropdown } from "./BranchDropdown";
@@ -6,6 +7,7 @@ import { RepoDropdown } from "./RepoDropdown";
 import { SyncButton } from "./SyncButton";
 
 export function Toolbar() {
+  const { t } = useT();
   const repo = useSelectedRepository();
   return (
     <header className="toolbar">
@@ -21,10 +23,10 @@ export function Toolbar() {
       <button
         type="button"
         className="secondary toolbar-settings"
-        title="Settings (Ctrl+,)"
+        title={t("toolbar.settingsTooltip", { shortcut: "Ctrl+," })}
         onClick={() => useUiStore.getState().openSettings("accounts")}
       >
-        Settings
+        {t("toolbar.settings")}
       </button>
     </header>
   );

@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../ConfirmDialog";
 import { InlineError } from "../InlineError";
 import { Modal } from "../Modal";
 import { lockLabel } from "./LockBadge";
+import { useT } from "../../i18n";
 
 /** File locks (spec §8.1, v1.4): every lock, unlock / force unlock, and lock a file. */
 export function LocksDialog({ repoId }: { repoId: string }) {
@@ -14,19 +15,19 @@ export function LocksDialog({ repoId }: { repoId: string }) {
   const close = () => useUiStore.getState().openDialog(null);
   const { locks, error, loading, busy, load, lockPicked, unlock } = useLockStore();
   const [forcing, setForcing] = useState<LfsLock | null>(null);
+  const { t, tx } = useT();
 
   return (
     <>
-      <Modal open={open && forcing === null} title="File locks" onClose={close}>
-        <p className="muted">
-          Lock a file before you edit it, so others know not to change it at the same time. Large
-          binary files can't be merged, so this avoids losing work.
-        </p>
+      <Modal open={open && forcing === null} title={t("locksDialog.title")} onClose={close}>
+        <p className="muted">{t("locksDialog.intro")}</p>
         <InlineError error={error} />
         {locks.length === 0 ? (
-          <p className="pane-message muted">{loading ? "Loading…" : "No files are locked."}</p>
+          <p className="pane-message muted">
+            {loading ? t("locksDialog.loading") : t("locksDialog.empty")}
+          </p>
         ) : (
-          <ul className="locks-list" aria-label="Locked files">
+          <ul className="locks-list" aria-label={t("locksDialog.listLabel")}>
             {locks.map((l) => (
               <li key={l.id}>
                 <span className="locks-path" title={l.path}>
@@ -43,7 +44,7 @@ export function LocksDialog({ repoId }: { repoId: string }) {
                     disabled={busy}
                     onClick={() => void unlock(l, false)}
                   >
-                    Unlock
+                    {t("locksDialog.unlock")}
                   </button>
                 ) : (
                   <button
@@ -52,7 +53,7 @@ export function LocksDialog({ repoId }: { repoId: string }) {
                     disabled={busy}
                     onClick={() => setForcing(l)}
                   >
-                    Force unlock…
+                    {t("locksDialog.forceUnlockEllipsis")}
                   </button>
                 )}
               </li>
@@ -66,7 +67,7 @@ export function LocksDialog({ repoId }: { repoId: string }) {
             disabled={loading}
             onClick={() => void load(repoId, false)}
           >
-            Refresh
+            {t("common.refresh")}
           </button>
           <button
             type="button"
@@ -74,17 +75,17 @@ export function LocksDialog({ repoId }: { repoId: string }) {
             disabled={busy}
             onClick={() => void lockPicked()}
           >
-            Lock a file…
+            {t("locksDialog.lockFile")}
           </button>
           <button type="button" onClick={close}>
-            Done
+            {t("common.done")}
           </button>
         </div>
       </Modal>
       <ConfirmDialog
         open={forcing !== null}
-        title="Force unlock?"
-        confirmLabel="Force unlock"
+        title={t("locksDialog.forceTitle")}
+        confirmLabel={t("locksDialog.forceUnlock")}
         onCancel={() => setForcing(null)}
         onConfirm={() => {
           const lock = forcing;
@@ -93,9 +94,12 @@ export function LocksDialog({ repoId }: { repoId: string }) {
         }}
       >
         <p>
-          <code>{forcing?.path}</code> is locked by {forcing?.owner || "someone else"}. Only force
-          unlock if they've finished or left it locked by mistake: if they're still editing it, one
-          of you may lose work.
+          {forcing?.owner
+            ? tx("locksDialog.forceBody", {
+                path: <code>{forcing.path}</code>,
+                owner: forcing.owner,
+              })
+            : tx("locksDialog.forceBodySomeone", { path: <code>{forcing?.path}</code> })}
         </p>
       </ConfirmDialog>
     </>

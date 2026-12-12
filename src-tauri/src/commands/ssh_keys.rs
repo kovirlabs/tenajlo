@@ -30,7 +30,7 @@ fn ssh_dir(app: &AppHandle) -> Result<PathBuf, AppError> {
     app.path()
         .home_dir()
         .map(|home| ssh_keys::ssh_dir(&home))
-        .map_err(|_| AppError::invalid_input("Tenajlo couldn't find your home folder."))
+        .map_err(|_| AppError::invalid_input(crate::i18n::t("commands.sshKeys.homeMissing")))
 }
 
 /// The public keys in `~/.ssh`.
@@ -94,7 +94,9 @@ pub async fn add_ssh_key(
 ) -> Result<(), AppError> {
     let title = title.trim().to_owned();
     if title.is_empty() {
-        return Err(AppError::invalid_input("Give the key a name first."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.sshKeys.nameMissing",
+        )));
     }
     let account = super::account(&state, &account_id)?;
     let dir = ssh_dir(&app)?;
@@ -115,17 +117,17 @@ pub async fn add_ssh_key(
             Ok(())
         }
         Err(AddKeyError::NotAllowed) => Err(not_allowed()),
-        Err(AddKeyError::AlreadyUsed) => Err(AppError::invalid_input(
-            "This key is already on the server, either on your account or on someone else's. Each key can only be added once.",
-        )),
+        Err(AddKeyError::AlreadyUsed) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.sshKeys.alreadyUsed",
+        ))),
         Err(AddKeyError::Api(e)) => Err(api_error(e)),
     }
 }
 
 fn not_allowed() -> AppError {
-    AppError::invalid_input(format!(
-        "Your saved token can't add SSH keys. Create a new token with these permissions: {}.",
-        KEY_UPLOAD_SCOPES.join(", ")
+    AppError::invalid_input(crate::i18n::t_args(
+        "commands.sshKeys.tokenCantAddKeys",
+        &[("scopes", &KEY_UPLOAD_SCOPES.join(", "))],
     ))
 }
 
@@ -133,6 +135,6 @@ async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, AppError> {
     tokio::task::spawn_blocking(f).await.map_err(|e| {
-        AppError::internal("Something went wrong reading your SSH keys.", e.to_string())
+        AppError::internal(crate::i18n::t("commands.sshKeys.readFailed"), e.to_string())
     })
 }

@@ -89,7 +89,9 @@ pub async fn lock_lfs_file(
     path: String,
 ) -> Result<LfsLock, AppError> {
     if !lfs_locks::valid_path(&path) {
-        return Err(AppError::invalid_input("That file can't be locked."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.locks.cantLock",
+        )));
     }
     lock_path(&app, &state, &repo_id, &path).await
 }
@@ -103,13 +105,19 @@ pub async fn lock_picked_lfs_file(
     repo_id: String,
 ) -> Result<Option<LfsLock>, AppError> {
     let root = state.repos.root(parse_id(&repo_id)?)?;
-    let Some(picked) = pick(&app, "Choose a file to lock", Pick::File).await? else {
+    let Some(picked) = pick(
+        &app,
+        crate::i18n::t("commands.locks.pickFileTitle"),
+        Pick::File,
+    )
+    .await?
+    else {
         return Ok(None);
     };
     let Some(path) = lfs_locks::repo_relative(&root, &picked) else {
-        return Err(AppError::invalid_input(
-            "Choose a file inside this repository's folder.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.locks.outsideRepository",
+        )));
     };
     lock_path(&app, &state, &repo_id, &path).await.map(Some)
 }
@@ -155,7 +163,9 @@ pub async fn unlock_lfs_file(
     force: bool,
 ) -> Result<(), AppError> {
     if !lfs_locks::valid_lock_id(&lock_id) {
-        return Err(AppError::invalid_input("That lock id isn't valid."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.locks.invalidLockId",
+        )));
     }
     let id = parse_id(&repo_id)?;
     let op_id = Uuid::new_v4().to_string();

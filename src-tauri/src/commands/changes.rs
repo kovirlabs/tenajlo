@@ -59,11 +59,7 @@ pub async fn set_lines_staged(
     let (root, _guard) = state.repos.lock_repo(parse_id(&repo_id)?).await?;
     let git = state.git()?;
     let current = status::status(&git, &root).await?;
-    let changed = || {
-        AppError::invalid_input(
-            "This file changed since it was shown. Check the updated changes and try again.",
-        )
-    };
+    let changed = || AppError::invalid_input(crate::i18n::t("commands.changes.fileChanged"));
     let file = current
         .files
         .iter()
@@ -75,9 +71,9 @@ pub async fn set_lines_staged(
         Ok(()) => Ok(()),
         Err(LineStageError::Git(e)) => Err(e.into()),
         Err(LineStageError::Changed | LineStageError::BadLine) => Err(changed()),
-        Err(LineStageError::Unsupported) => Err(AppError::invalid_input(
-            "This file can only be committed as a whole. Use its checkbox in the list of changes.",
-        )),
+        Err(LineStageError::Unsupported) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.wholeFileOnly",
+        ))),
     }
 }
 
@@ -91,9 +87,9 @@ pub async fn commit_changes(
     description: String,
 ) -> Result<String, AppError> {
     if summary.trim().is_empty() {
-        return Err(AppError::invalid_input(
-            "Add a summary describing your changes.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.summaryMissing",
+        )));
     }
     let (root, _guard) = state.repos.lock_repo(parse_id(&repo_id)?).await?;
     let git = state.git()?;
@@ -126,9 +122,9 @@ pub async fn set_global_identity(
     email: String,
 ) -> Result<(), AppError> {
     if !identity::valid_field(&name) || !identity::valid_field(&email) {
-        return Err(AppError::invalid_input(
-            "Enter a name and an email address, each on one line.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.identityInvalid",
+        )));
     }
     Ok(identity::set_global(&state.git()?, &name, &email).await?)
 }
@@ -157,24 +153,21 @@ pub async fn discard_changes(
     {
         Ok(()) => Ok(()),
         Err(DiscardError::Git(e)) => Err(e.into()),
-        Err(DiscardError::Unsupported(_)) => Err(AppError::invalid_input(
-            "Files with conflicts and submodules can't be discarded here. Nothing was changed.",
-        )),
+        Err(DiscardError::Unsupported(_)) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.discardUnsupported",
+        ))),
         Err(DiscardError::TrashFailed(failed)) => {
             let details = failed
                 .iter()
                 .map(|(p, e)| format!("{p}: {e}"))
                 .collect::<Vec<_>>()
                 .join("\n");
-            let bin = if cfg!(windows) {
-                "Recycle Bin"
+            let message = if cfg!(windows) {
+                crate::i18n::t("commands.changes.recycleBinFailed")
             } else {
-                "Trash"
+                crate::i18n::t("commands.changes.trashFailed")
             };
-            Err(AppError::internal(
-                format!("Some files couldn't be moved to the {bin}, so their changes were kept. They may be open in another program."),
-                details,
-            ))
+            Err(AppError::internal(message, details))
         }
     }
 }
@@ -203,19 +196,20 @@ pub async fn ignore_file(
         .iter()
         .any(|f| f.path == path && f.kind == FileStatusKind::Untracked)
     {
-        return Err(AppError::invalid_input(
-            "Only new files that aren't in Git yet can be ignored.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.ignoreUntrackedOnly",
+        )));
     }
     let pattern = if by_extension {
-        ignore::extension_pattern(&path)
-            .ok_or_else(|| AppError::invalid_input("That file has no extension to ignore."))?
+        ignore::extension_pattern(&path).ok_or_else(|| {
+            AppError::invalid_input(crate::i18n::t("commands.changes.noExtension"))
+        })?
     } else {
         ignore::exact_pattern(&path)
     };
     ignore::append(&root, &pattern).map_err(|e| {
         AppError::internal(
-            "Tenajlo couldn't update the .gitignore file.",
+            crate::i18n::t("commands.changes.gitignoreFailed"),
             e.to_string(),
         )
     })
@@ -231,18 +225,22 @@ pub async fn undo_commit(
     sha: String,
 ) -> Result<UndoneCommit, AppError> {
     if !crate::git::log::is_commit_hash(&sha) {
-        return Err(AppError::invalid_input("That commit id isn't valid."));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.invalidCommitId",
+        )));
     }
     let (root, _guard) = state.repos.lock_repo(parse_id(&repo_id)?).await?;
     match undo::undo_last_commit(&state.git()?, &root, &sha).await {
         Ok(undone) => Ok(undone),
         Err(UndoError::Git(e)) => Err(e.into()),
-        Err(UndoError::HeadMoved) => {
-            Err(AppError::invalid_input("This isn't the latest commit anymore, so it can't be undone."))
-        }
-        Err(UndoError::MergeCommit) => Err(AppError::invalid_input("Merge commits can't be undone here.")),
-        Err(UndoError::AlreadyPushed) => Err(AppError::invalid_input(
-            "This commit is already on the server, so undoing it here would cause problems for others.",
-        )),
+        Err(UndoError::HeadMoved) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.undoNotLatest",
+        ))),
+        Err(UndoError::MergeCommit) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.undoMergeCommit",
+        ))),
+        Err(UndoError::AlreadyPushed) => Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.undoPushed",
+        ))),
     }
 }

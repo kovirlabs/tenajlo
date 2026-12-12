@@ -3,6 +3,7 @@ import type { Account, AppError, ServerInfo } from "../../bindings";
 import { checkServer, openTokenSettings, signIn } from "../../api/accounts";
 import { InlineError } from "../InlineError";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
+import { useT } from "../../i18n";
 
 type Props = {
   /** Known server (signing in again): skips straight to checking it. */
@@ -22,6 +23,7 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(Boolean(initialServer));
   const [error, setError] = useState<AppError | null>(null);
+  const { t, tx } = useT();
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -68,11 +70,11 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
         }}
       >
         <label>
-          Server address
+          {t("signInForm.serverAddress")}
           <input
             value={server}
             onChange={(e) => setServer(e.target.value)}
-            placeholder="e.g. git.example.com"
+            placeholder={t("signInForm.serverPlaceholder")}
             autoFocus
             spellCheck={false}
           />
@@ -80,10 +82,10 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
         {errorBox}
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onCancel}>
-            {cancelLabel ?? "Cancel"}
+            {cancelLabel ?? t("common.cancel")}
           </button>
           <button type="submit" disabled={!server.trim() || busy}>
-            {busy ? "Checking…" : "Continue"}
+            {busy ? t("signInForm.checking") : t("signInForm.continue")}
           </button>
         </div>
       </form>
@@ -99,7 +101,7 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
       }}
     >
       <p>
-        Create an access token on <strong>{info.baseUrl}</strong>, then paste it below.{" "}
+        {tx("signInForm.createToken", { server: <strong>{info.baseUrl}</strong> })}{" "}
         <button
           type="button"
           className="link"
@@ -109,21 +111,21 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
             });
           }}
         >
-          Open token settings in your browser
+          {t("signInForm.openTokenSettings")}
         </button>
       </p>
       <p className="muted">
-        Give the token these permissions:{" "}
-        {(scopes ?? info.requiredScopes).map((s, i) => (
-          <span key={s}>
-            {i > 0 && ", "}
-            <code className="nowrap">{s}</code>
-          </span>
-        ))}
-        . Tenajlo keeps it in this computer's password store, never in a file.
+        {tx("signInForm.permissions", {
+          scopes: (scopes ?? info.requiredScopes).map((s, i) => (
+            <span key={s}>
+              {i > 0 && ", "}
+              <code className="nowrap">{s}</code>
+            </span>
+          )),
+        })}
       </p>
       <label>
-        Access token
+        {t("signInForm.accessToken")}
         <input
           type="password"
           value={token}
@@ -144,10 +146,10 @@ export function SignInForm({ initialServer, onSignedIn, onCancel, cancelLabel, s
             setError(null);
           }}
         >
-          Back
+          {t("common.back")}
         </button>
         <button type="submit" disabled={!token.trim() || busy}>
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? t("signInForm.signingIn") : t("signInForm.signIn")}
         </button>
       </div>
     </form>

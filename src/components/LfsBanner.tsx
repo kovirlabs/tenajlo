@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { getLfsStatus } from "../api/status";
+import { useT } from "../i18n";
 import { useChangesStore } from "../stores/changesStore";
 import { useAsyncEffect } from "../hooks/useAsyncEffect";
 
 /** Warns when a repository stores large files with Git LFS but git-lfs is missing. */
 export function LfsBanner({ repoId }: { repoId: string }) {
+  const { t, tx } = useT();
   const [missing, setMissing] = useState(false);
   // Re-check when the branch tip moves (a pull or switch can add .gitattributes).
   const tip = useChangesStore((s) => (s.repoId === repoId ? s.status?.branch.tip : undefined));
@@ -21,9 +23,7 @@ export function LfsBanner({ repoId }: { repoId: string }) {
   if (!missing) return null;
   return (
     <section className="conflict-banner lfs-banner" role="alert">
-      <strong>Git LFS isn't installed.</strong> This repository keeps large files (like videos or
-      design files) in Git LFS. Install it from git-lfs.com and restart Tenajlo; until then,
-      committing and pushing are turned off so those files aren't stored the wrong way.
+      {tx("lfsBanner.message", { title: <strong>{t("lfsBanner.title")}</strong> })}
     </section>
   );
 }

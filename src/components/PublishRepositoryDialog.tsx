@@ -11,6 +11,7 @@ import { useUiStore } from "../stores/uiStore";
 import { SignInForm } from "./accounts/SignInForm";
 import { InlineError } from "./InlineError";
 import { Modal } from "./Modal";
+import { useT } from "../i18n";
 
 /**
  * "Publish repository" (spec §8.1, v1.2): create the repository on Forgejo for a local one
@@ -19,8 +20,9 @@ import { Modal } from "./Modal";
 export function PublishRepositoryDialog() {
   const { open, close } = useDialog("publishRepository");
   const repo = useSelectedRepository();
+  const { t } = useT();
   return (
-    <Modal open={open} title="Publish repository" onClose={close}>
+    <Modal open={open} title={t("publishRepositoryDialog.title")} onClose={close}>
       {repo && <PublishBody repo={repo} onClose={close} />}
     </Modal>
   );
@@ -36,6 +38,7 @@ function PublishBody({ repo, onClose }: { repo: Repository; onClose: () => void 
   const [options, setOptions] = useState<PublishOptions | AppError | null>(null);
   const [updating, setUpdating] = useState<Account | null>(null);
   const [reload, setReload] = useState(0);
+  const { t, tx } = useT();
 
   useAsyncEffect(async () => {
     await loadAccounts();
@@ -56,8 +59,9 @@ function PublishBody({ repo, onClose }: { repo: Repository; onClose: () => void 
     return (
       <>
         <p>
-          Create a new access token for <strong>{updating.baseUrl}</strong> that can create
-          repositories, then paste it below. It replaces the token Tenajlo saved before.
+          {tx("publishRepositoryDialog.newTokenIntro", {
+            server: <strong>{updating.baseUrl}</strong>,
+          })}
         </p>
         <SignInForm
           initialServer={updating.baseUrl}
@@ -76,13 +80,13 @@ function PublishBody({ repo, onClose }: { repo: Repository; onClose: () => void 
   if (!account) {
     return (
       <div className="form">
-        <p>Sign in to your Forgejo server to publish this repository there.</p>
+        <p>{t("publishRepositoryDialog.signInIntro")}</p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="button" onClick={() => useUiStore.getState().openSettings("accounts")}>
-            Sign in…
+            {t("publishRepositoryDialog.signIn")}
           </button>
         </div>
       </div>
@@ -93,7 +97,7 @@ function PublishBody({ repo, onClose }: { repo: Repository; onClose: () => void 
     <div className="form">
       {accounts.length > 1 && (
         <label>
-          Server
+          {t("publishRepositoryDialog.server")}
           <select value={account.id} onChange={(e) => setAccountId(e.target.value)}>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
@@ -104,7 +108,7 @@ function PublishBody({ repo, onClose }: { repo: Repository; onClose: () => void 
         </label>
       )}
       {options === null ? (
-        <p className="muted">Checking what you can publish to…</p>
+        <p className="muted">{t("publishRepositoryDialog.checking")}</p>
       ) : "message" in options ? (
         <InlineError error={options} />
       ) : (
@@ -147,6 +151,7 @@ function PublishForm({ repo, options, onUpdateToken, onClose }: FormProps) {
   const [ssh, setSsh] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
+  const { t, tx } = useT();
   // Closing with Escape while publishing unmounts the form; its result must still be seen.
   const mounted = useRef(true);
   useEffect(() => {
@@ -160,16 +165,17 @@ function PublishForm({ repo, options, onUpdateToken, onClose }: FormProps) {
     return (
       <>
         <p>
-          The token Tenajlo saved for this server doesn&apos;t have permission to create
-          repositories.{" "}
-          <button type="button" className="link" onClick={onUpdateToken}>
-            Update the token
-          </button>{" "}
-          to publish from here.
+          {tx("publishRepositoryDialog.tokenCantCreate", {
+            update: (
+              <button type="button" className="link" onClick={onUpdateToken}>
+                {t("publishRepositoryDialog.updateTheTokenStart")}
+              </button>
+            ),
+          })}
         </p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
         </div>
       </>
@@ -210,26 +216,28 @@ function PublishForm({ repo, options, onUpdateToken, onClose }: FormProps) {
       }}
     >
       <label>
-        Owner
+        {t("publishRepositoryDialog.owner")}
         <select value={owner} onChange={(e) => setOwner(e.target.value)}>
           {owners.map((o) => (
             <option key={o} value={o}>
-              {o || `${options.login} (you)`}
+              {o || t("publishRepositoryDialog.ownerYou", { login: options.login })}
             </option>
           ))}
         </select>
       </label>
       {options.organizationsNeedToken && (
         <p className="muted">
-          To publish to an organization,{" "}
-          <button type="button" className="link" onClick={onUpdateToken}>
-            update the token
-          </button>{" "}
-          so it can create repositories there.
+          {tx("publishRepositoryDialog.organizationNeedsToken", {
+            update: (
+              <button type="button" className="link" onClick={onUpdateToken}>
+                {t("publishRepositoryDialog.updateTheToken")}
+              </button>
+            ),
+          })}
         </p>
       )}
       <label>
-        Name
+        {t("publishRepositoryDialog.name")}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -238,7 +246,7 @@ function PublishForm({ repo, options, onUpdateToken, onClose }: FormProps) {
         />
       </label>
       <label>
-        Description (optional)
+        {t("publishRepositoryDialog.description")}
         <input value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
       <label className="radio">
@@ -247,29 +255,27 @@ function PublishForm({ repo, options, onUpdateToken, onClose }: FormProps) {
           checked={isPrivate}
           onChange={(e) => setIsPrivate(e.target.checked)}
         />
-        Keep this repository private
+        {t("publishRepositoryDialog.keepPrivate")}
       </label>
       <fieldset className="clone-protocol">
-        <legend>Connect with</legend>
+        <legend>{t("publishRepositoryDialog.connectWith")}</legend>
         <label>
           <input type="radio" name="protocol" checked={!ssh} onChange={() => setSsh(false)} />
-          HTTPS (your Forgejo account)
+          {t("publishRepositoryDialog.https")}
         </label>
         <label>
           <input type="radio" name="protocol" checked={ssh} onChange={() => setSsh(true)} />
-          SSH (your SSH key)
+          {t("publishRepositoryDialog.ssh")}
         </label>
       </fieldset>
-      <p className="muted">
-        Tenajlo creates the repository on the server, then publishes your current branch to it.
-      </p>
+      <p className="muted">{t("publishRepositoryDialog.explainer")}</p>
       <InlineError error={error} />
       <div className="dialog-actions">
         <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={!ready}>
-          {busy ? "Creating…" : "Publish repository"}
+          {busy ? t("publishRepositoryDialog.creating") : t("publishRepositoryDialog.title")}
         </button>
       </div>
     </form>

@@ -53,7 +53,9 @@ pub(crate) fn default_parent(app: &AppHandle, state: &AppState) -> Result<PathBu
             .path()
             .document_dir()
             .or_else(|_| app.path().home_dir())
-            .map_err(|_| AppError::invalid_input("Tenajlo couldn't find your Documents folder."))?
+            .map_err(|_| {
+                AppError::invalid_input(crate::i18n::t("commands.clone.documentsMissing"))
+            })?
             .join(DEFAULT_PARENT)),
     }
 }
@@ -62,7 +64,13 @@ pub(crate) fn default_parent(app: &AppHandle, state: &AppState) -> Result<PathBu
 #[tauri::command]
 #[specta::specta]
 pub async fn choose_clone_folder(app: AppHandle, url: String) -> Result<Option<String>, AppError> {
-    let Some(parent) = pick(&app, "Choose where to put the repository", Pick::Folder).await? else {
+    let Some(parent) = pick(
+        &app,
+        crate::i18n::t("commands.clone.pickParentTitle"),
+        Pick::Folder,
+    )
+    .await?
+    else {
         return Ok(None);
     };
     Ok(Some(display(&unique_child(&parent, &name_for(&url)))))

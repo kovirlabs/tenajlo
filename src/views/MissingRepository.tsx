@@ -1,18 +1,17 @@
 import type { Repository } from "../bindings";
 import { useRepoStore } from "../stores/repoStore";
+import { useT } from "../i18n";
 
 export function MissingRepository({ repo }: { repo: Repository }) {
   const remove = useRepoStore((s) => s.remove);
+  const { t, tx } = useT();
   return (
     <main className="centered">
       <div className="empty">
-        <h1>Can't find “{repo.name}”</h1>
-        <p>
-          It was at <code>{repo.path}</code>, but that folder no longer exists. It may have been
-          moved or deleted.
-        </p>
+        <h1>{t("missingRepository.title", { name: repo.name })}</h1>
+        <p>{tx("missingRepository.message", { path: <code>{repo.path}</code> })}</p>
         <button type="button" onClick={() => void remove(repo.id)}>
-          Remove from list
+          {t("missingRepository.remove")}
         </button>
       </div>
     </main>

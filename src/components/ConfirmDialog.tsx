@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Modal } from "./Modal";
+import { useT } from "../i18n";
 
 type Props = {
   open: boolean;
@@ -11,12 +12,13 @@ type Props = {
 };
 
 export function ConfirmDialog({ open, title, confirmLabel, onConfirm, onCancel, children }: Props) {
+  const { t } = useT();
   return (
     <Modal open={open} title={title} onClose={onCancel}>
       {children}
       <div className="dialog-actions">
         <button type="button" className="secondary" onClick={onCancel} autoFocus>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="button" className="danger" onClick={onConfirm}>
           {confirmLabel}

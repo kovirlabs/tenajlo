@@ -1,8 +1,10 @@
+import { useT } from "../i18n";
 import { useUpdateStore } from "../stores/updateStore";
 import { InlineError } from "./InlineError";
 
 /** "A new version is available", from the startup check or Settings → About. */
 export function UpdateBanner() {
+  const { t } = useT();
   const available = useUpdateStore((s) => s.available);
   const dismissed = useUpdateStore((s) => s.dismissed);
   const installing = useUpdateStore((s) => s.installing);
@@ -15,19 +17,21 @@ export function UpdateBanner() {
   return (
     <section className="conflict-banner update-banner" role="status">
       <div>
-        <strong>Tenajlo {available.version} is available.</strong>{" "}
+        <strong>{t("updateBanner.available", { version: available.version })}</strong>{" "}
         {installing
-          ? `Downloading${percent === null ? "…" : ` ${percent}%`}. Tenajlo will restart when it's ready.`
-          : "Installing it restarts Tenajlo."}
+          ? percent === null
+            ? t("updateBanner.downloading")
+            : t("updateBanner.downloadingPercent", { percent })
+          : t("updateBanner.installRestarts")}
         <InlineError error={error} />
       </div>
       {!installing && (
         <div className="account-actions">
           <button type="button" className="secondary" onClick={dismiss}>
-            Later
+            {t("updateBanner.later")}
           </button>
           <button type="button" onClick={() => void install()}>
-            Install and restart
+            {t("updateBanner.installAndRestart")}
           </button>
         </div>
       )}
