@@ -4,6 +4,7 @@ import type { Settings } from "../../bindings";
 import { useAppStore } from "../../stores/appStore";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { useUiStore } from "../../stores/uiStore";
+import { useLanguageStore } from "../../i18n";
 import { SettingsDialog } from "./SettingsDialog";
 
 const defaults: Settings = {
@@ -16,6 +17,7 @@ const defaults: Settings = {
   editor: { kind: "SystemDefault" },
   welcomeCompleted: true,
   checkForUpdates: false,
+  language: null,
 };
 
 const api = vi.hoisted(() => ({
@@ -30,6 +32,8 @@ const api = vi.hoisted(() => ({
   ]),
 }));
 vi.mock("../../api/settings", () => api);
+const getLanguageInfo = vi.hoisted(() => vi.fn());
+vi.mock("../../api/language", () => ({ getLanguageInfo }));
 vi.mock("../../api/changes", () => ({ setGlobalIdentity: vi.fn() }));
 vi.mock("../../api/accounts", () => ({ listAccounts: vi.fn(async () => []) }));
 vi.mock("../../api/repos", () => ({
@@ -64,6 +68,29 @@ describe("SettingsDialog", () => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     fireEvent.click(screen.getByLabelText("Same as this computer"));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBeUndefined());
+  });
+
+  it("switches the language and back to the computer's", async () => {
+    const available = [
+      { code: "en", name: "English" },
+      { code: "de", name: "Deutsch" },
+    ];
+    useLanguageStore.getState().setInfo({ current: "en", system: "en", available });
+    getLanguageInfo.mockResolvedValue({ current: "de", system: "en", available });
+    open("appearance");
+    const picker = screen.getByLabelText("Language") as HTMLSelectElement;
+    expect(picker.value).toBe("");
+    expect(screen.getByRole("option", { name: "Same as this computer (English)" })).toBeTruthy();
+
+    fireEvent.change(picker, { target: { value: "de" } });
+    await waitFor(() => expect(useLanguageStore.getState().lang).toBe("de"));
+    expect(api.saveSettings).toHaveBeenCalledWith({ ...defaults, language: "de" });
+    expect(document.documentElement.lang).toBe("de");
+
+    getLanguageInfo.mockResolvedValue({ current: "en", system: "en", available });
+    fireEvent.change(picker, { target: { value: "" } });
+    await waitFor(() => expect(useLanguageStore.getState().lang).toBe("en"));
+    expect(api.saveSettings).toHaveBeenLastCalledWith({ ...defaults, language: null });
   });
 
   it("saves pull strategy and shows rejected values inline", async () => {

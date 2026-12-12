@@ -73,7 +73,9 @@ async fn locks_are_shared_and_block_other_peoples_pushes() {
     .await;
     let url_for = |user: &str, pass: &str| authed_url(user, pass, &repo);
 
-    // The owner adds a design file through LFS.
+    // The owner adds a design file through LFS. Non-ASCII on purpose, but lowercase only: the
+    // test servers use SQLite, whose lower() only folds ASCII, so a name with "Ü" isn't found
+    // as already locked and a second lock is granted.
     let mine = dir.path().join("mine");
     clone(&g, &url_for(USER, PASSWORD), &mine, run(&env))
         .await
@@ -83,7 +85,7 @@ async fn locks_are_shared_and_block_other_peoples_pushes() {
         "*.psd filter=lfs diff=lfs merge=lfs -text\n",
     )
     .unwrap();
-    std::fs::write(mine.join("Entwurf Übersicht.psd"), [1u8; 2048]).unwrap();
+    std::fs::write(mine.join("Entwurf für Kunden.psd"), [1u8; 2048]).unwrap();
     commit_all(&g, &mine, &env, "Design").await;
     lfs::push_objects(&g, &mine, "origin", "main", false, run(&env))
         .await
@@ -94,14 +96,14 @@ async fn locks_are_shared_and_block_other_peoples_pushes() {
 
     let (name, _url) = lfs_locks::lock_remote(&g, &mine).await.unwrap().unwrap();
     assert_eq!(name, "origin");
-    let lock = lfs_locks::lock(&g, &mine, "origin", "Entwurf Übersicht.psd", run(&env))
+    let lock = lfs_locks::lock(&g, &mine, "origin", "Entwurf für Kunden.psd", run(&env))
         .await
         .unwrap();
     assert_eq!(
         (lock.owner.as_str(), lock.path.as_str()),
-        (USER, "Entwurf Übersicht.psd")
+        (USER, "Entwurf für Kunden.psd")
     );
-    let again = lfs_locks::lock(&g, &mine, "origin", "Entwurf Übersicht.psd", run(&env)).await;
+    let again = lfs_locks::lock(&g, &mine, "origin", "Entwurf für Kunden.psd", run(&env)).await;
     assert!(
         matches!(
             again,
@@ -138,7 +140,7 @@ async fn locks_are_shared_and_block_other_peoples_pushes() {
         ),
         "{denied:?}"
     );
-    std::fs::write(theirs.join("Entwurf Übersicht.psd"), [2u8; 2048]).unwrap();
+    std::fs::write(theirs.join("Entwurf für Kunden.psd"), [2u8; 2048]).unwrap();
     commit_all(&g, &theirs, &env, "edit").await;
     let refused = lfs::push_objects(&g, &theirs, "origin", "main", true, run(&env)).await;
     assert!(
