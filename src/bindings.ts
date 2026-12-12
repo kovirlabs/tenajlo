@@ -198,6 +198,8 @@ export const commands = {
 	 *  re-runs `check_git`.
 	 */
 	saveSettings: (settings: Settings) => typedError<Settings, AppError>(__TAURI_INVOKE("save_settings", { settings })),
+	/**  The language in use, the one the OS asks for, and the bundled ones (spec §8.4). */
+	getLanguageInfo: () => __TAURI_INVOKE<LanguageInfo>("get_language_info"),
 	/**  Folder picker for settings. `None` if cancelled. */
 	chooseFolder: (title: string) => __TAURI_INVOKE<string | null>("choose_folder", { title }),
 	/**  File picker for settings (git or editor program). `None` if cancelled. */
@@ -614,6 +616,24 @@ export type Identity = {
 	email: string | null,
 };
 
+/**  What the frontend needs to show text in the right language. */
+export type LanguageInfo = {
+	/**  The language in use now. */
+	current: string,
+	/**  The language "Same as this computer" picks. */
+	system: string,
+	/**  Bundled languages, English first. */
+	available: LanguageOption[],
+};
+
+/**  A language Settings can offer. */
+export type LanguageOption = {
+	/**  e.g. `de`, `zh-Hans`. */
+	code: string,
+	/**  The language's own name ("Deutsch"). */
+	name: string,
+};
+
 /**  A Git LFS file lock on the server. */
 export type LfsLock = {
 	/**  Server-side lock id (a string in the LFS API). */
@@ -851,6 +871,8 @@ export type Settings = {
 	welcomeCompleted: boolean,
 	/**  Check GitHub Releases for a newer Tenajlo at startup (spec §10 item 8). */
 	checkForUpdates: boolean,
+	/**  The app's language (`de`, `zh-Hans`, …); `None` = the same as this computer (spec §8.4). */
+	language: string | null,
 };
 
 /**  How much of a file's change is staged. */
