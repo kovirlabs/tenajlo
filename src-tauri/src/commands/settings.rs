@@ -6,6 +6,7 @@ use super::{pick, Pick};
 use crate::editor::{self, EditorOption};
 use crate::error::AppError;
 use crate::git::identity::{self, Identity};
+use crate::i18n::{self, LanguageInfo};
 use crate::state::AppState;
 use crate::store::settings::Settings;
 
@@ -21,7 +22,16 @@ pub fn get_settings(state: State<'_, AppState>) -> Settings {
 #[tauri::command]
 #[specta::specta]
 pub fn save_settings(state: State<'_, AppState>, settings: Settings) -> Result<Settings, AppError> {
-    Ok(state.settings.save(settings)?)
+    let saved = state.settings.save(settings)?;
+    i18n::apply(saved.language.as_deref());
+    Ok(saved)
+}
+
+/// The language in use, the one the OS asks for, and the bundled ones (spec §8.4).
+#[tauri::command]
+#[specta::specta]
+pub fn get_language_info() -> LanguageInfo {
+    i18n::info()
 }
 
 /// Folder picker for settings. `None` if cancelled.

@@ -6,6 +6,7 @@ pub mod editor;
 pub mod error;
 pub mod forgejo;
 pub mod git;
+pub mod i18n;
 pub mod logging;
 pub mod notifications;
 pub mod open_link;
@@ -86,6 +87,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::merge::reveal_repo_file,
             commands::settings::get_settings,
             commands::settings::save_settings,
+            commands::settings::get_language_info,
             commands::settings::choose_folder,
             commands::settings::choose_file,
             commands::settings::get_global_identity,
@@ -155,6 +157,8 @@ pub fn run() {
             let accounts = auth::accounts::AccountManager::load(&data_dir, keychain.clone());
             let saved_secrets = std::sync::Arc::new(auth::saved_secrets::SavedSecrets::load(&data_dir, keychain));
             let settings = settings::SettingsManager::load(&data_dir);
+            let language = i18n::apply(settings.get().language.as_deref());
+            tracing::info!(language, "app language");
             let forgejo = forgejo::ForgejoClient::new()?;
 
             let prompts = auth::broker::PromptBroker::default();

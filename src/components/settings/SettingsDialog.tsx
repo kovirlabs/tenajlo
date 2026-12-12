@@ -7,15 +7,16 @@ import { SshKeysPanel } from "./SshKeysPanel";
 import { PasswordsPanel } from "./PasswordsPanel";
 import { AppearancePanel, RepositoriesPanel } from "./PreferencePanels";
 import { useDialog } from "../../hooks/useDialog";
+import { useT, type MessageKey } from "../../i18n";
 
-const TABS: { id: SettingsTab; label: string }[] = [
-  { id: "accounts", label: "Accounts" },
-  { id: "ssh", label: "SSH keys" },
-  { id: "passwords", label: "Passwords" },
-  { id: "git", label: "Git" },
-  { id: "repositories", label: "Repositories" },
-  { id: "appearance", label: "Appearance" },
-  { id: "about", label: "About" },
+const TABS: { id: SettingsTab; label: MessageKey }[] = [
+  { id: "accounts", label: "settings.tab.accounts" },
+  { id: "ssh", label: "settings.tab.ssh" },
+  { id: "passwords", label: "settings.tab.passwords" },
+  { id: "git", label: "settings.tab.git" },
+  { id: "repositories", label: "settings.tab.repositories" },
+  { id: "appearance", label: "settings.tab.appearance" },
+  { id: "about", label: "settings.tab.about" },
 ];
 
 /** Settings (spec §8.1). Every control saves as soon as it changes. */
@@ -23,21 +24,22 @@ export function SettingsDialog() {
   const { open, close } = useDialog("settings");
   const tab = useUiStore((s) => s.settingsTab);
   const setTab = useUiStore((s) => s.setSettingsTab);
+  const { t } = useT();
   return (
-    <Modal open={open} title="Settings" onClose={close} className="settings-dialog">
+    <Modal open={open} title={t("settings.title")} onClose={close} className="settings-dialog">
       <div className="settings">
         {/* A list down the side: room for every section at any window width. */}
         <div role="tablist" aria-orientation="vertical" className="settings-nav">
-          {TABS.map((t) => (
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               role="tab"
-              aria-selected={tab === t.id}
+              aria-selected={tab === item.id}
               className="settings-nav-item"
-              onClick={() => setTab(t.id)}
+              onClick={() => setTab(item.id)}
             >
-              {t.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
@@ -53,7 +55,7 @@ export function SettingsDialog() {
       </div>
       <div className="dialog-actions settings-actions">
         <button type="button" onClick={close}>
-          Done
+          {t("common.done")}
         </button>
       </div>
     </Modal>

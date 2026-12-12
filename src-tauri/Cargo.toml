@@ -56,6 +56,8 @@ tauri-plugin-updater = "2.13.2"
 tauri-plugin-notification = "2.5.1"
 tauri-plugin-deep-link = "2"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+# The OS language for "Same as this computer" (spec §8.4). Its only dependency, libc, is already in the tree.
+sys-locale = "0.3.2"
 
 [dev-dependencies]
 tempfile = "3"

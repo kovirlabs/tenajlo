@@ -14,9 +14,10 @@
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vitest/globals"]
   },
-  "include": ["src", "demo", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "demo", "locales", "vite.config.ts", "eslint.config.js"]
 }
