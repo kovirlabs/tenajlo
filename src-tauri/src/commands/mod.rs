@@ -33,14 +33,14 @@ pub mod updates;
 /// Parses a repository id from the frontend.
 pub(crate) fn parse_id(id: &str) -> Result<Uuid, AppError> {
     id.parse()
-        .map_err(|_| AppError::invalid_input("That repository id isn't valid."))
+        .map_err(|_| AppError::invalid_input(crate::i18n::t("commands.mod.invalidRepoId")))
 }
 
 /// Checks an operation id from the frontend (a UUID naming progress events and cancellation).
 pub(crate) fn check_op_id(op_id: &str) -> Result<(), AppError> {
     Uuid::parse_str(op_id)
         .map(|_| ())
-        .map_err(|_| AppError::invalid_input("Invalid operation id."))
+        .map_err(|_| AppError::invalid_input(crate::i18n::t("commands.mod.invalidOpId")))
 }
 
 /// The stored account with the frontend's `account_id`.
@@ -94,5 +94,5 @@ pub(crate) async fn pick(
     picked
         .into_path()
         .map(Some)
-        .map_err(|_| AppError::invalid_input("That location can't be used."))
+        .map_err(|_| AppError::invalid_input(crate::i18n::t("commands.mod.invalidLocation")))
 }

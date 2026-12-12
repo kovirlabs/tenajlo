@@ -12,7 +12,9 @@ use super::ForgejoError;
 pub fn normalize_base_url(input: &str) -> Result<Url, ForgejoError> {
     let input = input.trim();
     if input.is_empty() {
-        return Err(ForgejoError::InvalidUrl("empty".into()));
+        return Err(ForgejoError::InvalidUrl(crate::i18n::t(
+            "forgejo.address.empty",
+        )));
     }
     let with_scheme = if input.contains("://") {
         input.to_owned()
@@ -25,28 +27,31 @@ pub fn normalize_base_url(input: &str) -> Result<Url, ForgejoError> {
         "https" => {}
         "http" if is_loopback(&url) => {}
         "http" => {
-            return Err(ForgejoError::InvalidUrl(
-                "http is not allowed; use https".into(),
-            ))
+            return Err(ForgejoError::InvalidUrl(crate::i18n::t(
+                "forgejo.address.httpNotAllowed",
+            )))
         }
         other => {
-            return Err(ForgejoError::InvalidUrl(format!(
-                "unsupported scheme {other}"
+            return Err(ForgejoError::InvalidUrl(crate::i18n::t_args(
+                "forgejo.address.unsupportedScheme",
+                &[("scheme", other)],
             )))
         }
     }
     if url.host_str().is_none_or(str::is_empty) {
-        return Err(ForgejoError::InvalidUrl("missing host".into()));
+        return Err(ForgejoError::InvalidUrl(crate::i18n::t(
+            "forgejo.address.missingHost",
+        )));
     }
     if !url.username().is_empty() || url.password().is_some() {
-        return Err(ForgejoError::InvalidUrl(
-            "the address must not contain a user name or password".into(),
-        ));
+        return Err(ForgejoError::InvalidUrl(crate::i18n::t(
+            "forgejo.address.hasCredentials",
+        )));
     }
     if url.query().is_some() || url.fragment().is_some() {
-        return Err(ForgejoError::InvalidUrl(
-            "the address must not contain ? or #".into(),
-        ));
+        return Err(ForgejoError::InvalidUrl(crate::i18n::t(
+            "forgejo.address.hasQuery",
+        )));
     }
     let path = url.path().trim_end_matches('/').to_owned();
     url.set_path(&path);

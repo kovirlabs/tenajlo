@@ -125,14 +125,19 @@ pub async fn open_forgejo_page(
         ForgejoPage::Repository | ForgejoPage::PullRequest { .. } => {}
     }
     let Some(l) = linked(&state, &repo_id).await? else {
-        return Err(AppError::invalid_input(
-            "This repository isn't on a Forgejo server you're signed in to.",
-        ));
+        return Err(AppError::invalid_input(crate::i18n::t(
+            "commands.forgejoLinks.notLinked",
+        )));
     };
     let url = links::page_url(&l.info, &page)?;
     app.opener()
         .open_url(url.as_str(), None::<&str>)
-        .map_err(|e| AppError::internal("Tenajlo couldn't open your web browser.", e.to_string()))
+        .map_err(|e| {
+            AppError::internal(
+                crate::i18n::t("commands.accounts.openBrowserFailed"),
+                e.to_string(),
+            )
+        })
 }
 
 async fn token(state: &AppState, l: &Linked) -> Result<crate::auth::secrets::Secret, AppError> {
@@ -143,6 +148,8 @@ fn check_sha(sha: &str) -> Result<(), AppError> {
     if log::is_commit_hash(sha) {
         Ok(())
     } else {
-        Err(AppError::invalid_input("That commit id isn't valid."))
+        Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.invalidCommitId",
+        )))
     }
 }

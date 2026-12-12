@@ -78,7 +78,9 @@ fn check_sha(sha: &str) -> Result<(), AppError> {
     if log::is_commit_hash(sha) {
         Ok(())
     } else {
-        Err(AppError::invalid_input("That commit id isn't valid."))
+        Err(AppError::invalid_input(crate::i18n::t(
+            "commands.changes.invalidCommitId",
+        )))
     }
 }
 

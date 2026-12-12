@@ -16,9 +16,10 @@ pub struct Notice {
 }
 
 /// The notice for a background fetch that moved the branch from `before` to `after` commits
-/// behind its upstream on `remote`, or `None` if nothing new arrived.
+/// behind its upstream on `remote`, or `None` if nothing new arrived. `repo_name` is `None`
+/// when the repository isn't in the list anymore.
 pub fn new_commits(
-    repo_name: &str,
+    repo_name: Option<&str>,
     branch: Option<&str>,
     remote: &str,
     before: u32,
@@ -29,14 +30,16 @@ pub fn new_commits(
         return None;
     }
     let new = after - before;
-    let commits = if new == 1 {
-        "1 new commit".to_owned()
-    } else {
-        format!("{new} new commits")
-    };
     Some(Notice {
-        title: format!("New changes in {repo_name}"),
-        body: format!("{remote} has {commits} on {branch}. Pull to get them."),
+        title: match repo_name {
+            Some(repo) => crate::i18n::t_args("notifications.newChangesTitle", &[("repo", repo)]),
+            None => crate::i18n::t("notifications.newChangesTitleUnnamed"),
+        },
+        body: crate::i18n::t_count(
+            "notifications.newCommitsBody",
+            u64::from(new),
+            &[("remote", remote), ("branch", branch)],
+        ),
     })
 }
 
@@ -67,7 +70,7 @@ mod tests {
 
     #[test]
     fn announces_only_new_commits() {
-        let n = new_commits("team-handbook", Some("main"), "origin", 0, 3).unwrap();
+        let n = new_commits(Some("team-handbook"), Some("main"), "origin", 0, 3).unwrap();
         assert_eq!(n.title, "New changes in team-handbook");
         assert_eq!(
             n.body,
@@ -75,13 +78,15 @@ mod tests {
         );
         // Already behind by 2, now 3: one new.
         assert_eq!(
-            new_commits("r", Some("main"), "origin", 2, 3).unwrap().body,
+            new_commits(Some("r"), Some("main"), "origin", 2, 3)
+                .unwrap()
+                .body,
             "origin has 1 new commit on main. Pull to get them."
         );
-        assert_eq!(new_commits("r", Some("main"), "origin", 3, 3), None);
-        assert_eq!(new_commits("r", Some("main"), "origin", 3, 0), None);
+        assert_eq!(new_commits(Some("r"), Some("main"), "origin", 3, 3), None);
+        assert_eq!(new_commits(Some("r"), Some("main"), "origin", 3, 0), None);
         assert_eq!(
-            new_commits("r", None, "origin", 0, 2),
+            new_commits(Some("r"), None, "origin", 0, 2),
             None,
             "detached HEAD"
         );
