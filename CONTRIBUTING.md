@@ -57,6 +57,26 @@ repository generated for you), see [`dev/test-server/`](dev/test-server/README.m
 6. New dependencies need a reason in the PR, and a license that `about.toml` accepts (CI
    checks this).
 
+## Translations
+
+Tenajlo's own text is in `locales/`, one file per language (`en.json`, and from v1.5
+`de.json`, `es.json`, `fr.json`, `zh-Hans.json`). English is the source; the other languages
+were drafted for the release and corrections are very welcome.
+
+- To fix a translation, edit the sentence in that language's file and open a pull request.
+  Keep the key on the left as it is.
+- Keep `{placeholders}` exactly as written: Tenajlo fills them in (`{name}`, `{count}`). You
+  can move them within the sentence.
+- Plurals are separate keys ending in `#one` and `#other`. Use the forms your language needs;
+  Chinese only needs `#other`.
+- Keep the plain, friendly tone of the English: say what happened and what to do next,
+  without Git jargon where possible.
+- `pnpm test` checks that every key exists in `en.json` and that placeholders match.
+
+To add a language, copy `en.json` to `<code>.json`, translate it, and add the file to
+`BUNDLED` in `src-tauri/src/i18n/mod.rs` (and the OS-language matching there if needed).
+Please open an issue first so we can talk about keeping it up to date.
+
 ## Pull requests
 
 Keep each PR focused on one change, describe what it does and how you tested it, and add a

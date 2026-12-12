@@ -5,31 +5,68 @@ import { chooseFile, chooseFolder, listEditors } from "../../api/settings";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { InlineError } from "../InlineError";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
+import { useLanguageStore, useT, type MessageKey } from "../../i18n";
 
-const THEMES: { id: Theme; label: string }[] = [
-  { id: "System", label: "Same as this computer" },
-  { id: "Light", label: "Light" },
-  { id: "Dark", label: "Dark" },
+const THEMES: { id: Theme; label: MessageKey }[] = [
+  { id: "System", label: "settings.theme.system" },
+  { id: "Light", label: "settings.theme.light" },
+  { id: "Dark", label: "settings.theme.dark" },
 ];
+
+/** "Same as this computer" is the empty value: the `language` setting is null (spec §8.4). */
+function LanguagePicker() {
+  const language = useSettingsStore((s) => s.settings?.language ?? null);
+  const update = useSettingsStore((s) => s.update);
+  const available = useLanguageStore((s) => s.available);
+  const system = useLanguageStore((s) => s.system);
+  const { t } = useT();
+  const [error, setError] = useState<AppError | null>(null);
+  const systemName = available.find((l) => l.code === system)?.name ?? system;
+  return (
+    <fieldset className="settings-group">
+      <legend>{t("settings.language.title")}</legend>
+      <select
+        aria-label={t("settings.language.title")}
+        value={language ?? ""}
+        onChange={(e) => {
+          const next = e.target.value;
+          void update({ language: next === "" ? null : next }).then(setError);
+        }}
+      >
+        <option value="">{t("settings.language.system", { language: systemName })}</option>
+        {available.map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+      <InlineError error={error} />
+    </fieldset>
+  );
+}
 
 export function AppearancePanel() {
   const theme = useSettingsStore((s) => s.settings?.theme ?? "System");
   const update = useSettingsStore((s) => s.update);
+  const { t } = useT();
   return (
-    <fieldset className="settings-group">
-      <legend>Theme</legend>
-      {THEMES.map((t) => (
-        <label key={t.id} className="radio">
-          <input
-            type="radio"
-            name="theme"
-            checked={theme === t.id}
-            onChange={() => void update({ theme: t.id })}
-          />
-          {t.label}
-        </label>
-      ))}
-    </fieldset>
+    <div className="form">
+      <LanguagePicker />
+      <fieldset className="settings-group">
+        <legend>{t("settings.theme.title")}</legend>
+        {THEMES.map((item) => (
+          <label key={item.id} className="radio">
+            <input
+              type="radio"
+              name="theme"
+              checked={theme === item.id}
+              onChange={() => void update({ theme: item.id })}
+            />
+            {t(item.label)}
+          </label>
+        ))}
+      </fieldset>
+    </div>
   );
 }
 

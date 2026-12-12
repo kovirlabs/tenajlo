@@ -18,6 +18,7 @@ const defaults: Settings = {
   editor: { kind: "SystemDefault" },
   welcomeCompleted: true,
   checkForUpdates: false,
+  language: null,
 };
 let stored: Settings = defaults;
 const saveSettings = vi.fn(async (s: Settings) => {

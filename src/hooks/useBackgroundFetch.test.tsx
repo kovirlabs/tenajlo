@@ -21,6 +21,7 @@ const settings = (minutes: number): Settings => ({
   editor: { kind: "SystemDefault" },
   welcomeCompleted: true,
   checkForUpdates: false,
+  language: null,
 });
 
 function Probe() {
