@@ -637,5 +637,16 @@
   "sshKeysPanel.mismatch": "The passphrases don't match.",
   "sshKeysPanel.passphraseHelp": "A passphrase protects the key if someone copies it. You'll be asked for it when you pull or push.",
   "sshKeysPanel.creating": "Creating…",
-  "sshKeysPanel.createKey": "Create key"
+  "sshKeysPanel.createKey": "Create key",
+  "git.progress.enumeratingObjects": "Enumerating objects",
+  "git.progress.countingObjects": "Counting objects",
+  "git.progress.compressingObjects": "Compressing objects",
+  "git.progress.receivingObjects": "Receiving objects",
+  "git.progress.resolvingDeltas": "Resolving deltas",
+  "git.progress.writingObjects": "Writing objects",
+  "git.progress.updatingFiles": "Updating files",
+  "git.progress.filteringContent": "Filtering content",
+  "git.progress.checkingOutFiles": "Checking out files",
+  "git.progress.downloadingLfsObjects": "Downloading LFS objects",
+  "git.progress.uploadingLfsObjects": "Uploading LFS objects"
 }

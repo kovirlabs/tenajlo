@@ -17,7 +17,7 @@ export function CommitDetail({ repoId }: { repoId: string }) {
   const selectFile = useHistoryStore((s) => s.selectFile);
   const idPrefix = useId();
   const [copied, setCopied] = useState<string | null>(null);
-  const { t } = useT();
+  const { t, lang } = useT();
 
   if (!commit) return <p className="pane-message muted">{t("commitDetail.selectCommit")}</p>;
 
@@ -49,7 +49,7 @@ export function CommitDetail({ repoId }: { repoId: string }) {
         <p className="muted">
           {t("commitDetail.committedBy", {
             author: commit.authorName,
-            date: new Date(commit.authorDate).toLocaleString(),
+            date: new Date(commit.authorDate).toLocaleString(lang),
           })}{" "}
           · <code title={commit.sha}>{commit.shortSha}</code>{" "}
           <button

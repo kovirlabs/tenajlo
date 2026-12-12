@@ -13,6 +13,7 @@ use crate::error::AppError;
 use crate::git::error::{GitError, GitErrorKind};
 use crate::git::parse::progress::Progress;
 use crate::git::remote::RemoteRun;
+use crate::i18n;
 use crate::state::AppState;
 
 /// Minimum spacing between progress events (spec §5.4: ~10 Hz).
@@ -92,6 +93,10 @@ fn progress_emitter(
         };
         if due {
             last = Some((now, progress.phase.clone()));
+            let progress = Progress {
+                phase: phase_label(&progress.phase),
+                ..progress
+            };
             let event = GitProgress {
                 repo_id: repo_id.clone(),
                 op_id: op_id.clone(),
@@ -100,4 +105,34 @@ fn progress_emitter(
             let _ = event.emit(&app);
         }
     })
+}
+
+/// The progress phase in the app's language. Git runs with `LC_ALL=C`, so its phases are a
+/// fixed set of English names; anything else (a newer git, a remote's own text) shows as is.
+fn phase_label(phase: &str) -> String {
+    match phase {
+        "Enumerating objects" => i18n::t("git.progress.enumeratingObjects"),
+        "Counting objects" => i18n::t("git.progress.countingObjects"),
+        "Compressing objects" => i18n::t("git.progress.compressingObjects"),
+        "Receiving objects" => i18n::t("git.progress.receivingObjects"),
+        "Resolving deltas" => i18n::t("git.progress.resolvingDeltas"),
+        "Writing objects" => i18n::t("git.progress.writingObjects"),
+        "Updating files" => i18n::t("git.progress.updatingFiles"),
+        "Filtering content" => i18n::t("git.progress.filteringContent"),
+        "Checking out files" => i18n::t("git.progress.checkingOutFiles"),
+        "Downloading LFS objects" => i18n::t("git.progress.downloadingLfsObjects"),
+        "Uploading LFS objects" => i18n::t("git.progress.uploadingLfsObjects"),
+        other => other.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod phase_tests {
+    use super::phase_label;
+
+    #[test]
+    fn known_phases_come_from_the_locale_files() {
+        assert_eq!(phase_label("Receiving objects"), "Receiving objects");
+        assert_eq!(phase_label("Some remote text"), "Some remote text");
+    }
 }

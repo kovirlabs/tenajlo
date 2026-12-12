@@ -22,5 +22,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["src/test/setup.ts"],
+    // Agent worktrees under .claude/ hold copies of the tests.
+    exclude: ["**/node_modules/**", ".claude/**"],
   },
 });
