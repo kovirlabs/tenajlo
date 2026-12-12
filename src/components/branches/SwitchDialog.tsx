@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { LocalChanges } from "../../bindings";
 import { Modal } from "../Modal";
+import { useT } from "../../i18n";
 
 type Props = {
   target: string | null;
@@ -12,8 +13,9 @@ type Props = {
 /** Asked when switching with uncommitted changes (GitHub Desktop's two options). */
 export function SwitchDialog({ target, current, onCancel, onSwitch }: Props) {
   const [choice, setChoice] = useState<LocalChanges>("Leave");
+  const { t, tx } = useT();
   return (
-    <Modal open={target !== null} title="You have uncommitted changes" onClose={onCancel}>
+    <Modal open={target !== null} title={t("switchDialog.title")} onClose={onCancel}>
       <form
         className="form"
         onSubmit={(e) => {
@@ -29,8 +31,8 @@ export function SwitchDialog({ target, current, onCancel, onSwitch }: Props) {
             onChange={() => setChoice("Leave")}
           />
           <span>
-            Leave my changes on <strong>{current}</strong>
-            <small className="muted">They'll be waiting for you when you come back.</small>
+            {tx("switchDialog.leave", { branch: <strong>{current}</strong> })}
+            <small className="muted">{t("switchDialog.leaveHelp")}</small>
           </span>
         </label>
         <label className="choice">
@@ -41,15 +43,15 @@ export function SwitchDialog({ target, current, onCancel, onSwitch }: Props) {
             onChange={() => setChoice("Bring")}
           />
           <span>
-            Bring my changes to <strong>{target}</strong>
-            <small className="muted">They'll move with you to the other branch.</small>
+            {tx("switchDialog.bring", { branch: <strong>{target}</strong> })}
+            <small className="muted">{t("switchDialog.bringHelp")}</small>
           </span>
         </label>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </button>
-          <button type="submit">Switch branch</button>
+          <button type="submit">{t("switchDialog.switch")}</button>
         </div>
       </form>
     </Modal>

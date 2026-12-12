@@ -1,12 +1,17 @@
 import type { LfsLock } from "../../bindings";
+import { t, useT } from "../../i18n";
 
 /** Who holds a lock, in plain words. */
 export function lockLabel(lock: LfsLock): string {
-  return lock.ours ? "Locked by you" : `Locked by ${lock.owner || "someone else"}`;
+  if (lock.ours) return t("lockBadge.lockedByYou");
+  return lock.owner
+    ? t("lockBadge.lockedBy", { owner: lock.owner })
+    : t("lockBadge.lockedBySomeone");
 }
 
 /** A small padlock shown on a locked file; the accent color when it's someone else's. */
 export function LockBadge({ lock }: { lock: LfsLock }) {
+  useT(); // re-render when the language changes
   const label = lockLabel(lock);
   return (
     <span

@@ -6,6 +6,7 @@ import { IdentityFields } from "../IdentityFields";
 import { useAppStore } from "../../stores/appStore";
 import { useSettingsStore } from "../../stores/settingsStore";
 import { InlineError } from "../InlineError";
+import { useT } from "../../i18n";
 
 /** Git identity (global config, after explicit Save) and which git program to use. */
 export function GitPanel() {
@@ -23,6 +24,7 @@ function IdentityForm() {
     return res.status === "ok" ? res.data : {};
   });
   const [saved, setSaved] = useState(false);
+  const { t } = useT();
 
   return (
     <form
@@ -33,17 +35,14 @@ function IdentityForm() {
         void form.save().then(setSaved);
       }}
     >
-      <h3>Your name and email</h3>
-      <p className="muted">
-        Git records these on every commit. Saving updates your global Git settings, so every
-        repository on this computer uses them.
-      </p>
+      <h3>{t("gitPanel.identityTitle")}</h3>
+      <p className="muted">{t("gitPanel.identityHelp")}</p>
       <IdentityFields form={form} />
       <InlineError error={form.error} />
       <div className="dialog-actions">
-        {saved && <span className="muted">Saved</span>}
+        {saved && <span className="muted">{t("gitPanel.saved")}</span>}
         <button type="submit" disabled={!form.loaded || !form.valid || form.saving}>
-          Save name and email
+          {t("gitPanel.saveIdentity")}
         </button>
       </div>
     </form>
@@ -56,6 +55,7 @@ function GitLocation() {
   const check = useAppStore((s) => s.gitCheck);
   const recheck = useAppStore((s) => s.recheckGit);
   const [error, setError] = useState<AppError | null>(null);
+  const { t, tx } = useT();
 
   const apply = async (path: string | null) => {
     const err = await update({ gitPath: path });
@@ -63,37 +63,38 @@ function GitLocation() {
     if (!err) await recheck();
   };
   const choose = async () => {
-    const path = await chooseFile("Choose the git program");
+    const path = await chooseFile(t("gitPanel.chooseGit"));
     if (path) await apply(path);
   };
 
   const info = check.phase === "ready" ? check.info : null;
   return (
     <div className="settings-group">
-      <h3>Git program</h3>
+      <h3>{t("gitPanel.programTitle")}</h3>
       {info && (
         <p className="muted">
-          Using Git {info.version.major}.{info.version.minor}.{info.version.patch} at{" "}
-          <code>{info.path}</code>
-          {gitPath ? " (chosen in Settings)" : ""}
+          {tx(gitPath ? "gitPanel.usingChosen" : "gitPanel.using", {
+            version: `${info.version.major}.${info.version.minor}.${info.version.patch}`,
+            path: <code>{info.path}</code>,
+          })}
         </p>
       )}
       {info && (
         <p className="muted">
           {info.lfsVersion
-            ? `Git LFS: ${info.lfsVersion}`
-            : "Git LFS isn't installed. Repositories with large files (videos, design files) need it: get it from git-lfs.com."}
+            ? t("gitPanel.lfsVersion", { version: info.lfsVersion })
+            : t("gitPanel.lfsMissing")}
         </p>
       )}
       <InlineError error={error} />
       <div className="dialog-actions">
         {gitPath && (
           <button type="button" className="secondary" onClick={() => void apply(null)}>
-            Use the default Git
+            {t("gitPanel.useDefault")}
           </button>
         )}
         <button type="button" className="secondary" onClick={() => void choose()}>
-          Choose another Git…
+          {t("gitPanel.chooseAnother")}
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { useAsyncEffect } from "../../hooks/useAsyncEffect";
 import { useAccountStore } from "../../stores/accountStore";
 import { SignInForm } from "../accounts/SignInForm";
 import { InlineError } from "../InlineError";
+import { useT } from "../../i18n";
 
 /** What each signed-in account allows, by account id. */
 type AccessMap = Record<string, AccountSshKeys | AppError>;
@@ -24,6 +25,7 @@ export function SshKeysPanel() {
   const [updating, setUpdating] = useState<Account | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const { t, tx } = useT();
 
   useAsyncEffect(async () => {
     await loadAccounts();
@@ -71,8 +73,7 @@ export function SshKeysPanel() {
     return (
       <>
         <p>
-          Create a new access token for <strong>{updating.baseUrl}</strong> that can add SSH keys,
-          then paste it below. It replaces the token Tenajlo saved before.
+          {tx("sshKeysPanel.updateTokenIntro", { server: <strong>{updating.baseUrl}</strong> })}
         </p>
         <SignInForm
           initialServer={updating.baseUrl}
@@ -104,14 +105,11 @@ export function SshKeysPanel() {
 
   return (
     <div className="form">
-      <p>
-        An SSH key lets you clone, pull and push with SSH addresses instead of a password. Keys live
-        in the <code>.ssh</code> folder in your home folder.
-      </p>
+      <p>{tx("sshKeysPanel.intro", { folder: <code>.ssh</code> })}</p>
       {keys === null ? (
-        !error && <p className="muted">Looking for keys…</p>
+        !error && <p className="muted">{t("sshKeysPanel.looking")}</p>
       ) : keys.length === 0 ? (
-        <p className="muted">There are no SSH keys on this computer yet.</p>
+        <p className="muted">{t("sshKeysPanel.none")}</p>
       ) : (
         <ul className="account-list">
           {keys.map((k) => (
@@ -144,11 +142,14 @@ export function SshKeysPanel() {
         if (status.canAdd) return null;
         return (
           <p key={a.id} className="muted">
-            The token Tenajlo saved for {a.baseUrl} doesn&apos;t have permission to add SSH keys.{" "}
-            <button type="button" className="link" onClick={() => setUpdating(a)}>
-              Update the token
-            </button>{" "}
-            to add keys from here, or add them on the website.
+            {tx("sshKeysPanel.noPermission", {
+              server: a.baseUrl,
+              update: (
+                <button type="button" className="link" onClick={() => setUpdating(a)}>
+                  {t("sshKeysPanel.updateToken")}
+                </button>
+              ),
+            })}
           </p>
         );
       })}
@@ -156,7 +157,7 @@ export function SshKeysPanel() {
       {!hasDefaultKey && keys !== null && (
         <div className="dialog-actions">
           <button type="button" onClick={() => setCreating(true)}>
-            Create an SSH key…
+            {t("sshKeysPanel.createKeyEllipsis")}
           </button>
         </div>
       )}
@@ -174,15 +175,16 @@ type StatusProps = {
 
 /** Whether one key is on one account, with "Add" when the account's token allows it. */
 function KeyStatus({ account, sshKey, access, busy, onAdd }: StatusProps) {
+  const { t } = useT();
   const host = new URL(account.baseUrl).host;
   if (!access || "message" in access) return null;
   if (access.fingerprints.includes(sshKey.fingerprint)) {
-    return <span className="muted">Added to {host}</span>;
+    return <span className="muted">{t("sshKeysPanel.addedTo", { host })}</span>;
   }
   if (!access.canAdd) return null;
   return (
     <button type="button" className="secondary" disabled={busy} onClick={onAdd}>
-      {busy ? "Adding…" : `Add to ${host}`}
+      {busy ? t("sshKeysPanel.adding") : t("sshKeysPanel.addTo", { host })}
     </button>
   );
 }
@@ -195,6 +197,7 @@ function CreateKeyForm({ onCreated, onCancel }: { onCreated: () => void; onCance
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
   const mismatch = passphrase !== confirm;
+  const { t } = useT();
 
   const submit = async () => {
     setBusy(true);
@@ -214,17 +217,17 @@ function CreateKeyForm({ onCreated, onCancel }: { onCreated: () => void; onCance
       }}
     >
       <label>
-        Name
+        {t("sshKeysPanel.name")}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Work laptop"
+          placeholder={t("sshKeysPanel.namePlaceholder")}
           autoFocus
         />
       </label>
-      <p className="muted">The name helps you recognize this key on the server later.</p>
+      <p className="muted">{t("sshKeysPanel.nameHelp")}</p>
       <label>
-        Passphrase (optional)
+        {t("sshKeysPanel.passphrase")}
         <input
           type="password"
           value={passphrase}
@@ -233,7 +236,7 @@ function CreateKeyForm({ onCreated, onCancel }: { onCreated: () => void; onCance
         />
       </label>
       <label>
-        Confirm passphrase
+        {t("sshKeysPanel.confirmPassphrase")}
         <input
           type="password"
           value={confirm}
@@ -242,17 +245,15 @@ function CreateKeyForm({ onCreated, onCancel }: { onCreated: () => void; onCance
         />
       </label>
       <p className={mismatch && confirm ? "form-error" : "muted"}>
-        {mismatch && confirm
-          ? "The passphrases don't match."
-          : "A passphrase protects the key if someone copies it. You'll be asked for it when you pull or push."}
+        {mismatch && confirm ? t("sshKeysPanel.mismatch") : t("sshKeysPanel.passphraseHelp")}
       </p>
       <InlineError error={error} />
       <div className="dialog-actions">
         <button type="button" className="secondary" onClick={onCancel}>
-          Cancel
+          {t("common.cancel")}
         </button>
         <button type="submit" disabled={busy || mismatch}>
-          {busy ? "Creating…" : "Create key"}
+          {busy ? t("sshKeysPanel.creating") : t("sshKeysPanel.createKey")}
         </button>
       </div>
     </form>
