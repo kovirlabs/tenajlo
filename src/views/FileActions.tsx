@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { useChangesStore } from "../stores/changesStore";
 import { useLockStore } from "../stores/lockStore";
+import { t, useT } from "../i18n";
 
 export type MenuPosition = { x: number; y: number };
 
@@ -26,13 +27,17 @@ function lockItems(file: FileChange): MenuItem[] {
   const lock = locks.locks.find((l) => l.path === file.path);
   if (!lock) {
     return [
-      { label: "Lock file", onSelect: () => void locks.lock(file.path), disabled: locks.busy },
+      {
+        label: t("fileActions.lockFile"),
+        onSelect: () => void locks.lock(file.path),
+        disabled: locks.busy,
+      },
     ];
   }
   if (lock.ours) {
     return [
       {
-        label: "Unlock file",
+        label: t("fileActions.unlockFile"),
         onSelect: () => void locks.unlock(lock, false),
         disabled: locks.busy,
       },
@@ -40,7 +45,7 @@ function lockItems(file: FileChange): MenuItem[] {
   }
   return [
     {
-      label: `Locked by ${lock.owner || "someone else"}…`,
+      label: t("fileActions.lockedBy", { owner: lock.owner || t("fileActions.someoneElse") }),
       onSelect: () => useUiStore.getState().openDialog("locks"),
     },
   ];
@@ -58,6 +63,7 @@ export function useFileActions() {
   const files = useChangesStore((s) => s.status?.files ?? NO_FILES);
   const [menu, setMenu] = useState<MenuState>(null);
   const [confirm, setConfirm] = useState<string[] | null>(null);
+  const { t, tn, tx } = useT();
 
   /** Opens the menu for `file` (or the whole list when null) at a screen position. */
   const openAt = async (file: FileChange | null, pos: MenuPosition) => {
@@ -72,7 +78,7 @@ export function useFileActions() {
 
   const discardAll = discardable(files);
   const discardAllItem: MenuItem = {
-    label: "Discard all changes…",
+    label: t("fileActions.discardAllMenu"),
     onSelect: () => setConfirm(discardAll.map((f) => f.path)),
     disabled: busy || discardAll.length === 0,
   };
@@ -89,22 +95,26 @@ export function useFileActions() {
     };
     const list: MenuItem[] = [
       {
-        label: "Open in editor",
+        label: t("fileActions.openInEditor"),
         onSelect: () => run(openRepoFile),
         disabled: file.kind === "Deleted",
       },
-      { label: "Show in folder", onSelect: () => run(revealRepoFile) },
-      { label: "Discard changes…", onSelect: () => setConfirm([file.path]), disabled: blocked },
+      { label: t("fileActions.showInFolder"), onSelect: () => run(revealRepoFile) },
+      {
+        label: t("fileActions.discardMenu"),
+        onSelect: () => setConfirm([file.path]),
+        disabled: blocked,
+      },
     ];
     if (file.kind === "Untracked") {
       list.push({
-        label: "Ignore this file",
+        label: t("fileActions.ignoreFile"),
         onSelect: () => void mutate((id) => ignoreFile(id, file.path, false)),
         disabled: busy,
       });
       if (extension) {
         list.push({
-          label: `Ignore all .${extension} files`,
+          label: t("fileActions.ignoreExtension", { extension }),
           onSelect: () => void mutate((id) => ignoreFile(id, file.path, true)),
           disabled: busy,
         });
@@ -115,7 +125,8 @@ export function useFileActions() {
     return list;
   };
 
-  const many = (confirm?.length ?? 0) > 1;
+  const count = confirm?.length ?? 0;
+  const many = count > 1;
   const ui = (
     <>
       {menu && (
@@ -123,8 +134,10 @@ export function useFileActions() {
       )}
       <ConfirmDialog
         open={confirm !== null}
-        title={many ? "Discard all changes?" : "Discard changes?"}
-        confirmLabel={many ? `Discard ${confirm?.length} files` : "Discard changes"}
+        title={many ? t("fileActions.discardAllTitle") : t("fileActions.discardTitle")}
+        confirmLabel={
+          many ? tn("fileActions.discardFiles", count) : t("fileActions.discardChanges")
+        }
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           const paths = confirm;
@@ -133,14 +146,13 @@ export function useFileActions() {
         }}
       >
         {many ? (
-          <p>
-            All changes to {confirm?.length} files will be undone. Their current versions will be
-            moved to the {trashName()}, so you can still get them back.
-          </p>
+          <p>{tn("fileActions.discardManyMessage", count, { trash: trashName() })}</p>
         ) : (
           <p>
-            All changes to <code>{confirm?.[0]}</code> will be undone. The current version will be
-            moved to the {trashName()}, so you can still get it back.
+            {tx("fileActions.discardOneMessage", {
+              path: <code>{confirm?.[0]}</code>,
+              trash: trashName(),
+            })}
           </p>
         )}
       </ConfirmDialog>

@@ -10,6 +10,7 @@ import { listKeyHandler, menuPositionFor } from "../hooks/listKeys";
 import { useChangesStore } from "../stores/changesStore";
 import { useFileActions } from "./FileActions";
 import { SavedChangesBanner } from "./SavedChangesBanner";
+import { useT } from "../i18n";
 
 /** Matches `.file-row` in styles.css. Rows are virtualized: a repository with large asset
  *  folders can have thousands of changed files. */
@@ -32,6 +33,7 @@ export function ChangesList() {
   const repoId = useChangesStore((s) => s.repoId);
   const actions = useFileActions();
   const idPrefix = useId();
+  const { t, tn } = useT();
 
   if (error) {
     return (
@@ -39,13 +41,13 @@ export function ChangesList() {
         <p>{error.message}</p>
         {repoId && (
           <button type="button" className="secondary" onClick={() => void refresh(repoId)}>
-            Try again
+            {t("common.tryAgain")}
           </button>
         )}
       </div>
     );
   }
-  if (!status) return <p className="pane-message muted">Loading…</p>;
+  if (!status) return <p className="pane-message muted">{t("changesList.loading")}</p>;
 
   const files = status.files;
   const stageable = files.filter((f) => f.kind !== "Conflicted");
@@ -76,7 +78,7 @@ export function ChangesList() {
         {files.length > 0 && (
           <StageCheckbox
             state={overall(stageable)}
-            label="Include all files"
+            label={t("changesList.includeAll")}
             disabled={busy || stageable.length === 0}
             onChange={(stage) =>
               void setStaged(
@@ -88,13 +90,13 @@ export function ChangesList() {
         )}
         <span>
           {files.length === 0
-            ? "No changes"
-            : `${files.length} changed ${files.length === 1 ? "file" : "files"}`}
+            ? t("changesList.noChanges")
+            : tn("changesList.changedFiles", files.length)}
         </span>
       </div>
       <VirtualList
         role="listbox"
-        ariaLabel="Changed files"
+        ariaLabel={t("changesList.changedFilesLabel")}
         className="file-list"
         items={files}
         rowHeight={ROW_HEIGHT}
@@ -136,6 +138,7 @@ function FileRow({ id, file, selected, busy, onSelect, onStage, onContextMenu }:
   const title = diffTitle(file.path, file.oldPath);
   const conflicted = file.kind === "Conflicted";
   const lock = useLockFor(file.path);
+  const { t } = useT();
   return (
     <div
       id={id}
@@ -144,16 +147,16 @@ function FileRow({ id, file, selected, busy, onSelect, onStage, onContextMenu }:
       className={selected ? "file-row selected" : "file-row"}
       onClick={onSelect}
       onContextMenu={onContextMenu}
-      title={conflicted ? `${title} — resolve the conflict first` : title}
+      title={conflicted ? t("changesList.resolveConflictFirst", { title }) : title}
     >
       <StageCheckbox
         state={file.staged}
-        label={`Include ${file.path}`}
+        label={t("changesList.includeFile", { path: file.path })}
         disabled={busy || conflicted}
         onChange={onStage}
       />
       <FilePath path={file.path}>
-        {file.submodule && <span className="muted">&nbsp;(submodule)</span>}
+        {file.submodule && <span className="muted">&nbsp;{t("changesList.submodule")}</span>}
       </FilePath>
       {lock && <LockBadge lock={lock} />}
       <FileStatusIcon kind={file.kind} />
