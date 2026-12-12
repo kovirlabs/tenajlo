@@ -141,23 +141,23 @@ impl From<GitError> for AppError {
             ),
             GitError::TimedOut => AppError::new(
                 AppErrorKind::GitTimedOut,
-                "Git took too long to respond and was stopped.",
+                crate::i18n::t("error.gitTimedOut"),
                 None,
             ),
-            GitError::Cancelled => AppError::new(AppErrorKind::GitCancelled, "The operation was cancelled.", None),
+            GitError::Cancelled => AppError::new(AppErrorKind::GitCancelled, crate::i18n::t("error.gitCancelled"), None),
             GitError::Failed { kind, stderr, .. } => AppError {
                 kind: AppErrorKind::Git,
                 git_kind: Some(kind),
-                message: kind.user_message().into(),
+                message: kind.user_message(),
                 details: Some(stderr),
                 account_id: None,
             },
             GitError::Spawn(e) => {
-                AppError::new(AppErrorKind::Internal, "Tenajlo couldn't start Git.", Some(e.to_string()))
+                AppError::new(AppErrorKind::Internal, crate::i18n::t("error.gitSpawn"), Some(e.to_string()))
             }
             GitError::InvalidRefName(name) => AppError::new(
                 AppErrorKind::InvalidInput,
-                format!("“{name}” can't be used as a branch name."),
+                crate::i18n::t_args("error.invalidBranchName", &[("name", &name)]),
                 None,
             ),
             GitError::Parse(s) => AppError::new(
@@ -234,7 +234,7 @@ impl From<ForgejoError> for AppError {
             ),
             ForgejoError::TlsUntrusted(_) => (
                 AppErrorKind::Server,
-                GitErrorKind::TlsUntrusted.user_message().to_owned(),
+                GitErrorKind::TlsUntrusted.user_message(),
             ),
             ForgejoError::NotHttps(_) => (
                 AppErrorKind::Server,
@@ -295,7 +295,7 @@ fn clone_message(err: &CloneError) -> String {
         ),
         CloneError::InvalidDestination(_) => "Choose a folder for the repository.".to_owned(),
         CloneError::Io { .. } => "Tenajlo couldn't create the folder for the repository.".to_owned(),
-        CloneError::Git(_) => GitErrorKind::Unknown.user_message().to_owned(),
+        CloneError::Git(_) => GitErrorKind::Unknown.user_message(),
     }
 }
 
@@ -334,7 +334,7 @@ fn init_message(err: &InitError) -> String {
             path.display()
         ),
         InitError::Io { .. } => "Tenajlo couldn't create the folder for the repository.".to_owned(),
-        InitError::Git(_) => GitErrorKind::Unknown.user_message().to_owned(),
+        InitError::Git(_) => GitErrorKind::Unknown.user_message(),
     }
 }
 

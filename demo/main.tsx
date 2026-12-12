@@ -28,6 +28,8 @@ mockIPC(
           supported: true,
           lfsVersion: "git-lfs/3.8.0",
         };
+      case "get_language_info":
+        return { current: "en", system: "en", available: [{ code: "en", name: "English" }] };
       case "get_settings":
         return {
           ...f.settings,

@@ -90,6 +90,7 @@ export const settings: Settings = {
   editor: { kind: "VsCode" },
   welcomeCompleted: true,
   checkForUpdates: false,
+  language: null,
 };
 
 export const status: WorkingDirectoryStatus = {
