@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { AppError, BinaryPreview, FileVersion } from "../bindings";
 import type { Result } from "../api/result";
 import { useAsyncEffect } from "../hooks/useAsyncEffect";
+import { useT } from "../i18n";
 import { formatSize, formatSizeChange } from "../lib/size";
 import { useLockFor } from "../stores/lockStore";
 import { lockLabel } from "./locks/LockBadge";
@@ -24,6 +25,7 @@ export function BinaryPreviewView({ preview, lfs }: { preview: PreviewProps; lfs
   const [data, setData] = useState<{ key: string; preview: BinaryPreview } | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const lock = useLockFor(preview.path);
+  const { t } = useT();
 
   useAsyncEffect(
     async (live) => {
@@ -41,16 +43,28 @@ export function BinaryPreviewView({ preview, lfs }: { preview: PreviewProps; lfs
   return (
     <div className="binary-preview">
       <p className="binary-summary">
-        {isLfs ? <span className="lfs-tag">Stored with Git LFS</span> : <span>Binary file</span>}
+        {isLfs ? (
+          <span className="lfs-tag">{t("binaryPreviewView.storedWithLfs")}</span>
+        ) : (
+          <span>{t("binaryPreviewView.binaryFile")}</span>
+        )}
         {lock && <span className="muted"> · {lockLabel(lock)}</span>}
       </p>
       {error && <p className="muted">{error.message}</p>}
-      {!shown && !error && <p className="muted">Loading…</p>}
+      {!shown && !error && <p className="muted">{t("binaryPreviewView.loading")}</p>}
       {shown && <Sizes preview={shown} />}
       {shown && (shown.old?.image || shown.new?.image) && (
         <div className="image-compare">
-          <Side label="Before" version={shown.old} />
-          <Side label="After" version={shown.new} />
+          <Side
+            label={t("binaryPreviewView.before")}
+            alt={t("binaryPreviewView.beforeVersion")}
+            version={shown.old}
+          />
+          <Side
+            label={t("binaryPreviewView.after")}
+            alt={t("binaryPreviewView.afterVersion")}
+            version={shown.new}
+          />
         </div>
       )}
     </div>
@@ -58,9 +72,10 @@ export function BinaryPreviewView({ preview, lfs }: { preview: PreviewProps; lfs
 }
 
 function Sizes({ preview }: { preview: BinaryPreview }) {
+  const { t } = useT();
   const { old, new: next } = preview;
-  if (!old && next) return <p>New file · {formatSize(next.size)}</p>;
-  if (old && !next) return <p>Deleted · was {formatSize(old.size)}</p>;
+  if (!old && next) return <p>{t("binaryPreviewView.newFile", { size: formatSize(next.size) })}</p>;
+  if (old && !next) return <p>{t("binaryPreviewView.deleted", { size: formatSize(old.size) })}</p>;
   if (!old || !next) return null;
   const change = formatSizeChange(old.size, next.size);
   return (
@@ -69,25 +84,28 @@ function Sizes({ preview }: { preview: BinaryPreview }) {
       {change ? (
         <span className="muted"> ({change})</span>
       ) : (
-        <span className="muted"> (same size)</span>
+        <span className="muted"> {t("binaryPreviewView.sameSize")}</span>
       )}
     </p>
   );
 }
 
-function Side({ label, version }: { label: string; version: FileVersion | null }) {
+type SideProps = { label: string; alt: string; version: FileVersion | null };
+
+function Side({ label, alt, version }: SideProps) {
+  const { t } = useT();
   return (
     <figure className="image-side">
       <figcaption className="muted">{label}</figcaption>
       {version?.image ? (
-        <img src={version.image} alt={`${label} version`} />
+        <img src={version.image} alt={alt} />
       ) : (
         <div className="image-missing muted">
           {version === null
-            ? "No file"
+            ? t("binaryPreviewView.noFile")
             : version.lfs
-              ? "Not downloaded to this computer"
-              : "No preview"}
+              ? t("binaryPreviewView.notDownloaded")
+              : t("binaryPreviewView.noPreview")}
         </div>
       )}
     </figure>

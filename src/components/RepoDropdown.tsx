@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Repository } from "../bindings";
+import { useT } from "../i18n";
 import { useRepoStore, useSelectedRepository } from "../stores/repoStore";
 import { useUiStore } from "../stores/uiStore";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -11,6 +12,7 @@ type Menu = { repo: Repository; x: number; y: number } | null;
 /** Toolbar "Current repository" dropdown with filter, "Add local…", and a right-click
  *  "Remove from list…" per repository. */
 export function RepoDropdown() {
+  const { t, tx } = useT();
   const selected = useSelectedRepository();
   const repositories = useRepoStore((s) => s.repositories);
   const select = useRepoStore((s) => s.select);
@@ -41,12 +43,12 @@ export function RepoDropdown() {
       <Popover
         open={open}
         onOpenChange={setOpen}
-        ariaLabel="Current repository"
+        ariaLabel={t("repoDropdown.currentRepository")}
         label={
           <span className="toolbar-label">
-            <small>Current repository</small>
+            <small>{t("repoDropdown.currentRepository")}</small>
             <span className="toolbar-value" title={selected?.name}>
-              {selected?.name ?? "None"}
+              {selected?.name ?? t("repoDropdown.none")}
             </span>
           </span>
         }
@@ -55,8 +57,8 @@ export function RepoDropdown() {
           <div className="picker">
             <input
               className="picker-filter"
-              placeholder="Filter"
-              aria-label="Filter repositories"
+              placeholder={t("repoDropdown.filter")}
+              aria-label={t("repoDropdown.filterRepositories")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               onKeyDown={(e) => {
@@ -93,11 +95,13 @@ export function RepoDropdown() {
                     }}
                   >
                     {r.name}
-                    {r.missing && <span className="muted"> (missing)</span>}
+                    {r.missing && <span className="muted"> {t("repoDropdown.missing")}</span>}
                   </button>
                 </li>
               ))}
-              {shown.length === 0 && <li className="muted picker-empty">No repositories</li>}
+              {shown.length === 0 && (
+                <li className="muted picker-empty">{t("repoDropdown.noRepositories")}</li>
+              )}
             </ul>
             <div className="picker-footer">
               <button
@@ -108,7 +112,7 @@ export function RepoDropdown() {
                   useUiStore.getState().openDialog("clone");
                 }}
               >
-                Clone…
+                {t("repoDropdown.clone")}
               </button>
               <button
                 type="button"
@@ -118,7 +122,7 @@ export function RepoDropdown() {
                   useUiStore.getState().openDialog("newRepository");
                 }}
               >
-                New…
+                {t("repoDropdown.new")}
               </button>
               <button
                 type="button"
@@ -127,7 +131,7 @@ export function RepoDropdown() {
                   void addLocal();
                 }}
               >
-                Add local…
+                {t("repoDropdown.addLocal")}
               </button>
             </div>
           </div>
@@ -137,14 +141,19 @@ export function RepoDropdown() {
         <ContextMenu
           x={menu.x}
           y={menu.y}
-          items={[{ label: "Remove from list…", onSelect: () => setConfirmRemove(menu.repo) }]}
+          items={[
+            {
+              label: t("repoDropdown.removeFromList"),
+              onSelect: () => setConfirmRemove(menu.repo),
+            },
+          ]}
           onClose={() => setMenu(null)}
         />
       )}
       <ConfirmDialog
         open={confirmRemove !== null}
-        title="Remove from list?"
-        confirmLabel="Remove"
+        title={t("repoDropdown.removeTitle")}
+        confirmLabel={t("repoDropdown.remove")}
         onCancel={() => setConfirmRemove(null)}
         onConfirm={() => {
           const repo = confirmRemove;
@@ -152,10 +161,7 @@ export function RepoDropdown() {
           if (repo) void remove(repo.id);
         }}
       >
-        <p>
-          <strong>{confirmRemove?.name}</strong> will be removed from Tenajlo&apos;s list. The
-          folder and its files stay on your computer, and you can add it again later.
-        </p>
+        <p>{tx("repoDropdown.removeBody", { name: <strong>{confirmRemove?.name}</strong> })}</p>
       </ConfirmDialog>
     </>
   );

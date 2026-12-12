@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
 import type { DiffLine, FileDiff, LineRef, LineStaging, StagedState } from "../bindings";
+import { useT } from "../i18n";
 import { formatSize } from "../lib/size";
 import { BinaryPreviewView, type PreviewProps } from "./BinaryPreviewView";
 import { StageCheckbox } from "./StageCheckbox";
@@ -34,6 +35,7 @@ export function DiffView({
   /** Loads sizes and images for binary and LFS files. */
   preview?: PreviewProps | undefined;
 }) {
+  const { t } = useT();
   const rows = useMemo<Row[]>(() => {
     if (diff.type !== "Text") return [];
     return diff.hunks.flatMap((h, hunk) => [
@@ -57,22 +59,22 @@ export function DiffView({
       return preview ? (
         <BinaryPreviewView preview={preview} lfs={false} />
       ) : (
-        <p className="pane-message muted">This binary file has changed.</p>
+        <p className="pane-message muted">{t("diffView.binaryChanged")}</p>
       );
     case "Lfs":
       return preview ? (
         <BinaryPreviewView preview={preview} lfs />
       ) : (
         <p className="pane-message muted">
-          Stored with Git LFS
-          {diff.old && ` · was ${formatSize(diff.old.size)}`}
-          {diff.new && ` · now ${formatSize(diff.new.size)}`}
+          {t("diffView.storedWithLfs")}
+          {diff.old && ` · ${t("diffView.wasSize", { size: formatSize(diff.old.size) })}`}
+          {diff.new && ` · ${t("diffView.nowSize", { size: formatSize(diff.new.size) })}`}
         </p>
       );
     case "TooLarge":
-      return <p className="pane-message muted">This diff is too large to show.</p>;
+      return <p className="pane-message muted">{t("diffView.tooLarge")}</p>;
     case "Unchanged":
-      return <p className="pane-message muted">No content changes in this file.</p>;
+      return <p className="pane-message muted">{t("diffView.unchanged")}</p>;
     case "Text":
       break;
   }
@@ -101,7 +103,7 @@ export function DiffView({
   return (
     <VirtualList
       className="diff"
-      ariaLabel="Diff"
+      ariaLabel={t("diffView.diff")}
       items={rows}
       rowHeight={ROW_HEIGHT}
       contentWidth={contentWidth}
@@ -112,7 +114,7 @@ export function DiffView({
               <span className="diff-gutter">
                 <StageCheckbox
                   state={hunkState(row.hunk)}
-                  label="Include this block of changes"
+                  label={t("diffView.includeBlock")}
                   disabled={staging.disabled}
                   onChange={(stage) =>
                     staging.onChange(
@@ -172,14 +174,17 @@ type ToggleProps = {
 };
 
 function LineToggle({ line, staged, disabled, onToggle }: ToggleProps) {
-  const what = line.kind === "Add" ? "added" : "removed";
+  const { t } = useT();
   const number = line.newLine ?? line.oldLine ?? "";
   // A real checkbox, like the file list's. Toggling happens in onClick, which knows about
   // Shift; the box stays controlled by `staged` until the refreshed diff arrives.
   return (
     <input
       type="checkbox"
-      aria-label={`Include ${what} line ${number}`}
+      aria-label={t(
+        line.kind === "Add" ? "diffView.includeAddedLine" : "diffView.includeRemovedLine",
+        { number },
+      )}
       checked={staged}
       disabled={disabled}
       onChange={() => {}}
@@ -189,6 +194,7 @@ function LineToggle({ line, staged, disabled, onToggle }: ToggleProps) {
 }
 
 function DiffLineRow({ line, children }: { line: DiffLine; children?: React.ReactNode }) {
+  const { t } = useT();
   return (
     <div className={`diff-row diff-${line.kind.toLowerCase()}`}>
       {children}
@@ -199,8 +205,8 @@ function DiffLineRow({ line, children }: { line: DiffLine; children?: React.Reac
       {line.noNewline && (
         <span
           className="diff-eof"
-          title="No newline at end of file"
-          aria-label="No newline at end of file"
+          title={t("diffView.noNewline")}
+          aria-label={t("diffView.noNewline")}
         >
           ⏎̸
         </span>
