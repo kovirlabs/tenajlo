@@ -95,7 +95,7 @@ Code may be ported from GitHub Desktop where useful (MIT). Ported files must kee
 | HTTP | `reqwest` 0.13 with `rustls` + `rustls-platform-verifier`, so the OS verifier and trust store apply (internal CA) |
 | FS watching | `notify` + `notify-debouncer-full` |
 | Open in Tenajlo links (v1.5) | `tauri-plugin-deep-link` (scheme registration, link events) + `tauri-plugin-single-instance` with its `deep-link` feature (a second launch hands its link to the running copy); both used from Rust only (§8.3) |
-| OS language (v1.4.2) | `sys-locale` (reads the system language on Windows, macOS and Linux; its only dependency, `libc`, is already in the tree) (§8.4) |
+| OS language (v1.5) | `sys-locale` (reads the system language on Windows, macOS and Linux; its only dependency, `libc`, is already in the tree) (§8.4) |
 | Errors | `thiserror` (library) / `anyhow` only at command boundary |
 | Logging | `tracing` + rolling file appender, secrets redacted |
 | Frontend | React 18+, TypeScript strict, Vite, Zustand, TanStack Query optional for API data |
@@ -293,7 +293,7 @@ The layout mirrors GitHub Desktop, which users may already know.
 - **Plain sync wording (v1.4):** the sync button says what it will do, not the git verb: *Check for changes* (fetch), *Get 3 commits* (pull), *Send 2 commits* (push; when the branch is both ahead and behind, it gets first), *Publish branch*. The small line reads "Checked 3 minutes ago" and the tooltip is a full sentence ("Your branch is 3 commits behind origin. Click to get them (git pull)."), so the git term stays discoverable.
 - **Auth prompts:** HTTPS credentials, SSH passphrase, and host-key confirmation dialogs, all driven by `auth-prompt` events.
 - **Accounts dialog (M4 interim):** list, sign in, sign out; opened from the repository dropdown and the no-repository screen. One account per server. Folds into Settings in M6.
-- **Settings:** accounts, git identity, default clone path, external editor (VS Code / Notepad++ / custom), pull strategy, background fetch interval (default 5 min, 0 = off), new-commit notifications (v1.1, default on: after a background fetch, a desktop notification when the current branch fell further behind its upstream, only while Tenajlo isn't focused; sent from Rust, no WebView permission), theme (system / light / dark), language (v1.4.2, §8.4), git binary override.
+- **Settings:** accounts, git identity, default clone path, external editor (VS Code / Notepad++ / custom), pull strategy, background fetch interval (default 5 min, 0 = off), new-commit notifications (v1.1, default on: after a background fetch, a desktop notification when the current branch fell further behind its upstream, only while Tenajlo isn't focused; sent from Rust, no WebView permission), theme (system / light / dark), language (v1.5, §8.4), git binary override.
 - **Conflict banner:** lists conflicted files with "Open in editor" and "Mark resolved" (`git add`). Commit is blocked until resolved. Abort merge is available.
 
 ### 8.2 UX rules
@@ -325,7 +325,7 @@ The layout mirrors GitHub Desktop, which users may already know.
 
 ---
 
-### 8.4 Languages (v1.4.2)
+### 8.4 Languages (v1.5)
 
 The app's own text is translated into German, Spanish, French and Simplified Chinese; English is the source and the fallback. The website, user guide and installer stay in English.
 
@@ -399,8 +399,8 @@ CI (GitHub Actions, `.github/workflows/ci.yml`) runs `cargo fmt --check`, `cargo
 | v1.2 | Publish repository | Create the repository on Forgejo (user or organization) from a local repo with no remote, add `origin`, publish the branch (§8.1) |
 | v1.3 | Polish | Keyboard-driven lists, *Discard all changes…*, per-repository commit drafts (in memory), *Remove from list…* in the repository dropdown, "waiting for the fetch/push" hint, fetch on repository open and window focus when the last fetch is over a minute old (same on/off setting), *Not pushed* marker and *Copy ID* in History, solar theme |
 | v1.4 | Large files and Forgejo links | LFS file locks, binary/image previews with LFS sizes, branch pull request link and badge, commit checks and *View on Forgejo*, plain sync wording (§8.1) |
-| v1.4.2 | Languages | The app UI in German, Spanish, French and Simplified Chinese, following the OS language, with a Language setting (§8.4) |
 | v1.5 | Open in Tenajlo | `tenajlo://clone?url=…` links fill in the Clone dialog (never clone by themselves), for Forgejo's "Open with" menu; single instance (§8.3) |
+| v1.5 | Languages | The app UI in German, Spanish, French and Simplified Chinese, following the OS language, with a Language setting (§8.4) |
 | v2 | Forgejo native | OAuth2 PKCE sign-in. Deferred 2026-11-05: Forgejo has no dynamic client registration, so each server's admin must register a Tenajlo OAuth2 app with a loopback redirect and Tenajlo needs its client ID; access tokens expire (about 1 h), so a refresh token must be kept in the keychain, a new stored-secret format. PAT sign-in stays. |
 
 ### 12.1 Backlog

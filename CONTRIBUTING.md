@@ -59,7 +59,7 @@ repository generated for you), see [`dev/test-server/`](dev/test-server/README.m
 
 ## Translations
 
-Tenajlo's own text is in `locales/`, one file per language (`en.json`, and from v1.4.2
+Tenajlo's own text is in `locales/`, one file per language (`en.json`, and from v1.5
 `de.json`, `es.json`, `fr.json`, `zh-Hans.json`). English is the source; the other languages
 were drafted for the release and corrections are very welcome.
 
