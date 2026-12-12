@@ -6,11 +6,13 @@ import { useSettingsStore } from "../../stores/settingsStore";
 import { useUpdateStore } from "../../stores/updateStore";
 import { InlineError } from "../InlineError";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
+import { useT } from "../../i18n";
 
 /** Version, log files (for bug reports), and where licenses are listed. */
 export function AboutPanel() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState<AppError | null>(null);
+  const { t } = useT();
 
   useAsyncEffect(async (live) => {
     const res = await getAppInfo();
@@ -28,18 +30,12 @@ export function AboutPanel() {
     <div className="form">
       <div className="settings-group">
         <h3>Tenajlo {info?.version}</h3>
-        <p className="muted">
-          A desktop Git client for Forgejo. Apache License 2.0. Third-party licenses are listed in
-          THIRD_PARTY_LICENSES.html in Tenajlo's install folder.
-        </p>
+        <p className="muted">{t("aboutPanel.description")}</p>
       </div>
       {info && <UpdatesGroup canUpdate={info.canUpdate} onError={setError} />}
       <div className="settings-group">
-        <h3>Log files</h3>
-        <p className="muted">
-          Tenajlo keeps a log for each of the last 7 days. Passwords and tokens are removed from it.
-          If you report a problem, attach the latest log.
-        </p>
+        <h3>{t("aboutPanel.logsTitle")}</h3>
+        <p className="muted">{t("aboutPanel.logsHelp")}</p>
         {info && (
           <p className="muted">
             <code>{info.logsDir}</code>
@@ -47,7 +43,7 @@ export function AboutPanel() {
         )}
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={() => void showLogs()}>
-            Show log files
+            {t("aboutPanel.showLogs")}
           </button>
         </div>
       </div>
@@ -71,6 +67,7 @@ function UpdatesGroup({
   const checking = useUpdateStore((s) => s.checking);
   const updateError = useUpdateStore((s) => s.error);
   const check = useUpdateStore((s) => s.check);
+  const { t } = useT();
   const showReleases = async () => {
     const res = await openReleasePage();
     onError(res.status === "error" ? res.error : null);
@@ -79,13 +76,11 @@ function UpdatesGroup({
   if (!canUpdate) {
     return (
       <div className="settings-group">
-        <h3>Updates</h3>
-        <p className="muted">
-          This copy of Tenajlo doesn&apos;t update itself. New versions are on the release page.
-        </p>
+        <h3>{t("aboutPanel.updatesTitle")}</h3>
+        <p className="muted">{t("aboutPanel.noSelfUpdate")}</p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={() => void showReleases()}>
-            Open release page
+            {t("aboutPanel.openReleasePage")}
           </button>
         </div>
       </div>
@@ -93,23 +88,20 @@ function UpdatesGroup({
   }
   return (
     <div className="settings-group">
-      <h3>Updates</h3>
+      <h3>{t("aboutPanel.updatesTitle")}</h3>
       <label className="radio">
         <input
           type="checkbox"
           checked={enabled}
           onChange={(e) => void update({ checkForUpdates: e.target.checked }).then(onError)}
         />
-        Check for updates when Tenajlo starts
+        {t("aboutPanel.checkOnStart")}
       </label>
-      <p className="muted">
-        Tenajlo asks github.com for the newest release. Updates are only installed when you choose
-        to, and only if they&apos;re signed by Tenajlo&apos;s release key.
-      </p>
+      <p className="muted">{t("aboutPanel.updatesHelp")}</p>
       {available ? (
-        <p>Tenajlo {available.version} is available. Use the banner at the top to install it.</p>
+        <p>{t("aboutPanel.available", { version: available.version })}</p>
       ) : (
-        upToDate && <p className="muted">You have the newest version.</p>
+        upToDate && <p className="muted">{t("aboutPanel.upToDate")}</p>
       )}
       <InlineError error={updateError} />
       <div className="dialog-actions">
@@ -122,7 +114,7 @@ function UpdatesGroup({
             void check(false);
           }}
         >
-          {checking ? "Checking…" : "Check now"}
+          {checking ? t("aboutPanel.checking") : t("aboutPanel.checkNow")}
         </button>
       </div>
     </div>

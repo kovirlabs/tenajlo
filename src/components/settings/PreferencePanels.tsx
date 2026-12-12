@@ -70,22 +70,10 @@ export function AppearancePanel() {
   );
 }
 
-const PULL: { id: PullStrategy; label: string; help: string }[] = [
-  {
-    id: "FastForwardOnly",
-    label: "Only when it's safe (recommended)",
-    help: "Pull brings in the server's changes when you have no new commits of your own. If both changed, Tenajlo asks before merging.",
-  },
-  {
-    id: "Merge",
-    label: "Always merge",
-    help: "If both changed, Pull merges the server's changes into yours with a merge commit.",
-  },
-  {
-    id: "Rebase",
-    label: "Rebase (advanced)",
-    help: "Pull replays your commits on top of the server's. If that conflicts, Tenajlo can only undo it; finish it in a terminal.",
-  },
+const PULL: { id: PullStrategy; label: MessageKey; help: MessageKey }[] = [
+  { id: "FastForwardOnly", label: "settings.pull.safe", help: "settings.pull.safeHelp" },
+  { id: "Merge", label: "settings.pull.merge", help: "settings.pull.mergeHelp" },
+  { id: "Rebase", label: "settings.pull.rebase", help: "settings.pull.rebaseHelp" },
 ];
 
 const FETCH_MINUTES = [0, 1, 5, 15, 30, 60];
@@ -94,6 +82,7 @@ export function RepositoriesPanel() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const [error, setError] = useState<AppError | null>(null);
+  const { t, tn } = useT();
   // The real folder (e.g. OneDrive\Documents\Tenajlo), not a made-up "Documents/Tenajlo".
   const [defaultFolder, setDefaultFolder] = useState("");
   useAsyncEffect(
@@ -107,22 +96,22 @@ export function RepositoriesPanel() {
 
   const save = async (change: Parameters<typeof update>[0]) => setError(await update(change));
   const choose = async () => {
-    const folder = await chooseFolder("Choose where new clones go");
+    const folder = await chooseFolder(t("settings.cloneFolder.choose"));
     if (folder) await save({ defaultCloneFolder: folder });
   };
 
   return (
     <div className="form">
       <fieldset className="settings-group">
-        <legend>New clones go in</legend>
+        <legend>{t("settings.cloneFolder.title")}</legend>
         <div className="clone-path">
           <input
             readOnly
-            aria-label="Default clone folder"
+            aria-label={t("settings.cloneFolder.label")}
             value={settings.defaultCloneFolder ?? defaultFolder}
           />
           <button type="button" className="secondary" onClick={() => void choose()}>
-            Choose…
+            {t("common.choose")}
           </button>
           {settings.defaultCloneFolder && (
             <button
@@ -130,13 +119,13 @@ export function RepositoriesPanel() {
               className="secondary"
               onClick={() => void save({ defaultCloneFolder: null })}
             >
-              Reset
+              {t("settings.cloneFolder.reset")}
             </button>
           )}
         </div>
       </fieldset>
       <fieldset className="settings-group">
-        <legend>When pulling</legend>
+        <legend>{t("settings.pull.title")}</legend>
         {PULL.map((p) => (
           <label key={p.id} className="radio">
             <input
@@ -146,21 +135,21 @@ export function RepositoriesPanel() {
               onChange={() => void save({ pullStrategy: p.id })}
             />
             <span>
-              {p.label}
-              <span className="muted settings-help">{p.help}</span>
+              {t(p.label)}
+              <span className="muted settings-help">{t(p.help)}</span>
             </span>
           </label>
         ))}
       </fieldset>
       <label>
-        Check the server for changes
+        {t("settings.fetch.title")}
         <select
           value={settings.backgroundFetchMinutes}
           onChange={(e) => void save({ backgroundFetchMinutes: Number(e.target.value) })}
         >
           {FETCH_MINUTES.map((m) => (
             <option key={m} value={m}>
-              {m === 0 ? "Never" : m === 1 ? "Every minute" : `Every ${m} minutes`}
+              {m === 0 ? t("settings.fetch.never") : tn("settings.fetch.every", m)}
             </option>
           ))}
         </select>
@@ -173,10 +162,8 @@ export function RepositoriesPanel() {
           onChange={(e) => void save({ notifyNewCommits: e.target.checked })}
         />
         <span>
-          Show a notification when the server has new commits on your branch
-          <span className="settings-help muted">
-            Only while Tenajlo isn&apos;t the window you&apos;re using.
-          </span>
+          {t("settings.notify.label")}
+          <span className="settings-help muted">{t("settings.notify.help")}</span>
         </span>
       </label>
       <EditorChoice onError={setError} />
@@ -190,6 +177,7 @@ function EditorChoice({ onError }: { onError: (e: AppError | null) => void }) {
   const editor = useSettingsStore((s) => s.settings?.editor ?? null);
   const update = useSettingsStore((s) => s.update);
   const [options, setOptions] = useState<EditorOption[]>([]);
+  const { t } = useT();
 
   useAsyncEffect(async (live) => {
     const o = await listEditors();
@@ -198,13 +186,13 @@ function EditorChoice({ onError }: { onError: (e: AppError | null) => void }) {
 
   const save = async (next: Editor) => onError(await update({ editor: next }));
   const chooseCustom = async () => {
-    const path = await chooseFile("Choose your editor program");
+    const path = await chooseFile(t("settings.editor.choose"));
     if (path) await save({ kind: "Custom", path });
   };
 
   return (
     <label>
-      Open files in
+      {t("settings.editor.title")}
       <span className="clone-path">
         <select
           value={editor?.kind ?? "SystemDefault"}
@@ -217,17 +205,18 @@ function EditorChoice({ onError }: { onError: (e: AppError | null) => void }) {
         >
           {options.map((o) => (
             <option key={o.editor.kind} value={o.editor.kind} disabled={!o.available}>
-              {o.label}
-              {o.available ? "" : " (not installed)"}
+              {o.available ? o.label : t("settings.editor.notInstalled", { editor: o.label })}
             </option>
           ))}
           <option value="Custom">
-            {editor?.kind === "Custom" ? `Other: ${editor.path}` : "Other program…"}
+            {editor?.kind === "Custom"
+              ? t("settings.editor.other", { path: editor.path })
+              : t("settings.editor.otherProgram")}
           </option>
         </select>
         {editor?.kind === "Custom" && (
           <button type="button" className="secondary" onClick={() => void chooseCustom()}>
-            Change…
+            {t("settings.editor.change")}
           </button>
         )}
       </span>

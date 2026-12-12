@@ -3,12 +3,13 @@ import type { CheckState, Commit, CommitChecks } from "../../bindings";
 import { getCommitChecks } from "../../api/forgejo";
 import { useAsyncEffect } from "../../hooks/useAsyncEffect";
 import { useForgejoStore } from "../../stores/forgejoStore";
+import { useT, type MessageKey } from "../../i18n";
 
-const LABEL: Record<CheckState, string> = {
-  Success: "Checks passed",
-  Failure: "Checks failed",
-  Pending: "Checks running",
-  Warning: "Checks passed with warnings",
+const LABEL: Record<CheckState, MessageKey> = {
+  Success: "commitChecksLine.success",
+  Failure: "commitChecksLine.failure",
+  Pending: "commitChecksLine.pending",
+  Warning: "commitChecksLine.warning",
 };
 
 const ICON: Record<CheckState, string> = {
@@ -22,6 +23,7 @@ const ICON: Record<CheckState, string> = {
 export function CommitChecksLine({ repoId, commit }: { repoId: string; commit: Commit }) {
   const linked = useForgejoStore((s) => s.repoId === repoId && s.link !== null);
   const open = useForgejoStore((s) => s.open);
+  const { t } = useT();
   const [checks, setChecks] = useState<{ sha: string; checks: CommitChecks } | null>(null);
 
   useAsyncEffect(
@@ -45,10 +47,10 @@ export function CommitChecksLine({ repoId, commit }: { repoId: string; commit: C
           className={`check-state check-${state.toLowerCase()}`}
           title={shown.checks.map((c) => `${c.context}: ${c.description || c.state}`).join("\n")}
         >
-          <span aria-hidden="true">{ICON[state]}</span> {LABEL[state]}
+          <span aria-hidden="true">{ICON[state]}</span> {t(LABEL[state])}
           {state === "Failure" &&
             shown.checks.length > 1 &&
-            ` (${failing} of ${shown.checks.length})`}
+            ` ${t("commitChecksLine.failing", { failing, total: shown.checks.length })}`}
         </span>
       )}
       <button
@@ -56,7 +58,7 @@ export function CommitChecksLine({ repoId, commit }: { repoId: string; commit: C
         className="link"
         onClick={() => void open({ type: "Commit", sha: commit.sha })}
       >
-        View on Forgejo
+        {t("commitChecksLine.viewOnForgejo")}
       </button>
     </p>
   );

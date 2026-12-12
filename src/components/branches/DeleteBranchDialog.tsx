@@ -3,6 +3,7 @@ import type { AppError } from "../../bindings";
 import { deleteBranch } from "../../api/branches";
 import { useChangesStore } from "../../stores/changesStore";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { useT } from "../../i18n";
 
 type Props = { name: string | null; onClose: () => void };
 
@@ -10,6 +11,7 @@ type Props = { name: string | null; onClose: () => void };
 export function DeleteBranchDialog({ name, onClose }: Props) {
   const mutate = useChangesStore((s) => s.mutate);
   const [unmerged, setUnmerged] = useState(false);
+  const { t, tx } = useT();
 
   const close = () => {
     setUnmerged(false);
@@ -29,21 +31,17 @@ export function DeleteBranchDialog({ name, onClose }: Props) {
   return (
     <ConfirmDialog
       open={name !== null}
-      title={unmerged ? "Delete unmerged branch?" : "Delete branch?"}
-      confirmLabel={unmerged ? "Delete anyway" : "Delete"}
+      title={unmerged ? t("deleteBranchDialog.titleUnmerged") : t("deleteBranchDialog.title")}
+      confirmLabel={
+        unmerged ? t("deleteBranchDialog.deleteAnyway") : t("deleteBranchDialog.delete")
+      }
       onCancel={close}
       onConfirm={() => void confirm()}
     >
       {unmerged ? (
-        <p>
-          <strong>{name}</strong> has commits that aren't on any other branch. If you delete it,
-          that work will be hard to get back.
-        </p>
+        <p>{tx("deleteBranchDialog.unmergedBody", { branch: <strong>{name}</strong> })}</p>
       ) : (
-        <p>
-          Delete the branch <strong>{name}</strong> from this computer? It won't be removed from the
-          server.
-        </p>
+        <p>{tx("deleteBranchDialog.body", { branch: <strong>{name}</strong> })}</p>
       )}
     </ConfirmDialog>
   );
