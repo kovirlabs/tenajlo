@@ -4,6 +4,7 @@ import type { Result } from "../api/result";
 import { DiffView } from "../components/DiffView";
 import { ErrorDetails } from "../components/ErrorDetails";
 import { useDiffStore } from "../stores/diffStore";
+import { useT } from "../i18n";
 
 type Props = {
   /** What to show; null shows `empty`. Changing it (or `version`) reloads. */
@@ -32,6 +33,7 @@ export function DiffPane({ source, version, empty, onStageLines, busy = false }:
   const error = useDiffStore((s) => s.error);
   const load = useDiffStore((s) => s.load);
   const clear = useDiffStore((s) => s.clear);
+  const { t } = useT();
 
   const sourceKey = source?.key ?? null;
   useEffect(() => {
@@ -54,7 +56,7 @@ export function DiffPane({ source, version, empty, onStageLines, busy = false }:
         </div>
       ) : diff && key === source.key && diff.type === "Unchanged" && source.renamedFrom ? (
         <p className="pane-message muted">
-          Renamed from {source.renamedFrom}. The contents didn&apos;t change.
+          {t("diffPane.renamedUnchanged", { path: source.renamedFrom })}
         </p>
       ) : diff && key === source.key ? (
         <DiffView
@@ -71,7 +73,7 @@ export function DiffPane({ source, version, empty, onStageLines, busy = false }:
           }
         />
       ) : (
-        <p className="pane-message muted">Loading…</p>
+        <p className="pane-message muted">{t("diffPane.loading")}</p>
       )}
     </>
   );

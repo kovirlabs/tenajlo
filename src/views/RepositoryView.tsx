@@ -15,10 +15,11 @@ import { CommitDetail } from "./CommitDetail";
 import { diffTitle } from "../components/FilePath";
 import { DiffPane } from "./DiffPane";
 import { HistoryList } from "./HistoryList";
+import { useT, type MessageKey } from "../i18n";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "changes", label: "Changes" },
-  { id: "history", label: "History" },
+const TABS: { id: Tab; label: MessageKey }[] = [
+  { id: "changes", label: "repositoryView.changesTab" },
+  { id: "history", label: "repositoryView.historyTab" },
 ];
 
 /** Main view for an open repository: sidebar tabs + detail pane. */
@@ -29,6 +30,7 @@ export function RepositoryView({ repo }: { repo: Repository }) {
   const status = useChangesStore((s) => s.status);
   const busy = useChangesStore((s) => s.busy);
   const setLinesStaged = useChangesStore((s) => s.setLinesStaged);
+  const { t } = useT();
   const renamedFrom = status?.files.find((f) => f.path === selectedPath)?.oldPath ?? null;
   useRepoRefresh(repo.id);
   useBackgroundFetch(repo.id);
@@ -42,16 +44,16 @@ export function RepositoryView({ repo }: { repo: Repository }) {
         <ConflictBanner repoId={repo.id} />
         <LocksLine repoId={repo.id} />
         <div role="tablist" className="tabs">
-          {TABS.map((t) => (
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               role="tab"
-              aria-selected={tab === t.id}
+              aria-selected={tab === item.id}
               className="tab"
-              onClick={() => setTab(t.id)}
+              onClick={() => setTab(item.id)}
             >
-              {t.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
@@ -64,7 +66,7 @@ export function RepositoryView({ repo }: { repo: Repository }) {
           <HistoryList />
         )}
       </aside>
-      <section className="detail" aria-label="Details">
+      <section className="detail" aria-label={t("common.details")}>
         {tab === "changes" && (
           <DiffPane
             source={
@@ -87,7 +89,7 @@ export function RepositoryView({ repo }: { repo: Repository }) {
                   }
             }
             version={status}
-            empty="No changes to show."
+            empty={t("repositoryView.noChangesToShow")}
             busy={busy}
             onStageLines={(token, lines, staged) => {
               if (selectedPath !== null) void setLinesStaged(selectedPath, token, lines, staged);
