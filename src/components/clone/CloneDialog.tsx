@@ -12,22 +12,29 @@ import { useAsyncEffect } from "../../hooks/useAsyncEffect";
 import { useDialog } from "../../hooks/useDialog";
 import { useTauriEvent } from "../../hooks/useTauriEvent";
 import { formatProgress } from "../../lib/progress";
+import { useT, type MessageKey } from "../../i18n";
 
 type Tab = "forgejo" | "url";
 type Protocol = "https" | "ssh";
+
+const TABS: [Tab, MessageKey][] = [
+  ["forgejo", "cloneDialog.forgejoTab"],
+  ["url", "cloneDialog.urlTab"],
+];
 
 /** Clone dialog (spec §8.1): pick a Forgejo repository or paste a URL, then a local folder. */
 export function CloneDialog() {
   const dialog = useDialog("clone");
   // A new Open in Tenajlo link starts the dialog over with its address.
   const linkSeq = useCloneStore((s) => s.linkSeq);
+  const { t } = useT();
   const close = () => {
     // Closing (e.g. Escape) while cloning stops the clone.
     useCloneStore.getState().cancel();
     dialog.close();
   };
   return (
-    <Modal open={dialog.open} title="Clone a repository" onClose={close}>
+    <Modal open={dialog.open} title={t("cloneDialog.title")} onClose={close}>
       <CloneBody key={linkSeq} onClose={close} />
     </Modal>
   );
@@ -49,6 +56,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<AppError | null>(null);
   const pickedUrl = picked ? (protocol === "ssh" ? picked.sshUrl : picked.cloneUrl) : "";
   const url = (tab === "forgejo" ? pickedUrl : typedUrl).trim();
+  const { t } = useT();
 
   useEffect(() => {
     void loadAccounts();
@@ -100,12 +108,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
       }}
     >
       <div role="tablist" className="tabs">
-        {(
-          [
-            ["forgejo", "Your Forgejo repositories"],
-            ["url", "URL"],
-          ] as const
-        ).map(([id, label]) => (
+        {TABS.map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -115,7 +118,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
             disabled={running !== null}
             onClick={() => setTab(id)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -128,7 +131,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
             onSelect={setPicked}
           />
           <fieldset className="clone-protocol" disabled={running !== null}>
-            <legend>Connect with</legend>
+            <legend>{t("cloneDialog.connectWith")}</legend>
             <label>
               <input
                 type="radio"
@@ -136,7 +139,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
                 checked={protocol === "https"}
                 onChange={() => setProtocol("https")}
               />
-              HTTPS (your Forgejo account)
+              {t("cloneDialog.https")}
             </label>
             <label>
               <input
@@ -146,17 +149,17 @@ function CloneBody({ onClose }: { onClose: () => void }) {
                 disabled={picked !== null && picked.sshUrl === ""}
                 onChange={() => setProtocol("ssh")}
               />
-              SSH (your SSH key)
+              {t("cloneDialog.ssh")}
             </label>
           </fieldset>
         </>
       ) : (
         <label>
-          Repository address
+          {t("cloneDialog.repositoryAddress")}
           <input
             value={typedUrl}
             onChange={(e) => setTypedUrl(e.target.value)}
-            placeholder="https://… or git@git.example.com:team/project.git"
+            placeholder={t("cloneDialog.addressPlaceholder")}
             spellCheck={false}
             autoFocus
           />
@@ -164,7 +167,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
       )}
 
       <label>
-        Local folder
+        {t("cloneDialog.localFolder")}
         <span className="clone-path">
           <input
             value={path}
@@ -175,7 +178,7 @@ function CloneBody({ onClose }: { onClose: () => void }) {
             spellCheck={false}
           />
           <button type="button" className="secondary" disabled={!url} onClick={() => void choose()}>
-            Choose…
+            {t("common.choose")}
           </button>
         </span>
       </label>
@@ -188,23 +191,23 @@ function CloneBody({ onClose }: { onClose: () => void }) {
           <progress
             max={100}
             value={running.progress?.percent ?? undefined}
-            aria-label="Clone progress"
+            aria-label={t("cloneDialog.progress")}
           />
           <button
             type="button"
             className="secondary"
             onClick={() => useCloneStore.getState().cancel()}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </div>
       ) : (
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" disabled={!url || !path.trim()}>
-            Clone
+            {t("cloneDialog.clone")}
           </button>
         </div>
       )}

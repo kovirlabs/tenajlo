@@ -5,6 +5,7 @@ import { useCloneStore } from "../stores/cloneStore";
 import { useSyncStore } from "../stores/syncStore";
 import { Modal } from "./Modal";
 import { useTauriEvent } from "../hooks/useTauriEvent";
+import { useT } from "../i18n";
 
 /**
  * Sign-in prompts from git (via the askpass trampoline). One dialog covers git's separate
@@ -36,6 +37,7 @@ export function AuthPromptDialog() {
  */
 function HostKeyForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: () => void }) {
   const { kind } = prompt;
+  const { t } = useT();
   if (kind.type !== "HostKey") return null;
   const finish = (trust: boolean) => {
     // Rust turns any answer into OpenSSH's "yes"; null cancels.
@@ -46,22 +48,23 @@ function HostKeyForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: 
     onDone();
   };
   return (
-    <Modal open title={`Connect to ${kind.host}?`} onClose={() => finish(false)}>
+    <Modal
+      open
+      title={t("authPromptDialog.hostKeyTitle", { host: kind.host })}
+      onClose={() => finish(false)}
+    >
       <div className="form">
-        <p>
-          Tenajlo hasn't connected to this server from this computer before. To make sure you're
-          talking to the real server, check with your IT team that its fingerprint is:
-        </p>
+        <p>{t("authPromptDialog.hostKeyIntro")}</p>
         <p className="fingerprint">
           <span className="muted">{kind.key_type}</span> <code>{kind.fingerprint}</code>
         </p>
-        <p className="muted">If it doesn't match, cancel and tell your IT team.</p>
+        <p className="muted">{t("authPromptDialog.hostKeyMismatch")}</p>
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={() => finish(false)} autoFocus>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="button" onClick={() => finish(true)}>
-            Trust and connect
+            {t("authPromptDialog.trustAndConnect")}
           </button>
         </div>
       </div>
@@ -71,6 +74,7 @@ function HostKeyForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: 
 
 function PromptForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: () => void }) {
   const { kind } = prompt;
+  const { t, tx } = useT();
   const [username, setUsername] = useState(kind.type === "Password" ? kind.username : "");
   const [secret, setSecret] = useState("");
   const [remember, setRemember] = useState(false);
@@ -92,10 +96,10 @@ function PromptForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: (
 
   const title =
     kind.type === "Other"
-      ? "Git needs more information"
+      ? t("authPromptDialog.otherTitle")
       : kind.type === "Passphrase"
-        ? "Unlock your SSH key"
-        : `Sign in to ${kind.host}`;
+        ? t("authPromptDialog.passphraseTitle")
+        : t("authPromptDialog.signInTitle", { host: kind.host });
   const canSubmit = secret !== "" && (kind.type !== "Credentials" || username.trim() !== "");
 
   return (
@@ -113,21 +117,19 @@ function PromptForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: (
           </p>
         ) : kind.type === "Passphrase" ? (
           <>
-            <p>
-              Enter the passphrase for your SSH key <code>{kind.key}</code>.
-            </p>
+            <p>{tx("authPromptDialog.passphraseIntro", { key: <code>{kind.key}</code> })}</p>
             {kind.retry && (
               <p className="form-error" role="alert">
-                That passphrase didn't work. Try again.
+                {t("authPromptDialog.passphraseRetry")}
               </p>
             )}
           </>
         ) : (
-          <p>Enter your username and password, or an access token instead of the password.</p>
+          <p>{t("authPromptDialog.credentialsIntro")}</p>
         )}
         {kind.type === "Credentials" && (
           <label>
-            Username
+            {t("authPromptDialog.username")}
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -138,15 +140,15 @@ function PromptForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: (
         )}
         {kind.type === "Password" && (
           <p className="muted">
-            Signing in as <strong>{kind.username}</strong>
+            {tx("authPromptDialog.signingInAs", { user: <strong>{kind.username}</strong> })}
           </p>
         )}
         <label>
           {kind.type === "Other"
-            ? "Answer"
+            ? t("authPromptDialog.answer")
             : kind.type === "Passphrase"
-              ? "Passphrase"
-              : "Password or token"}
+              ? t("authPromptDialog.passphrase")
+              : t("authPromptDialog.passwordOrToken")}
           <input
             type="password"
             value={secret}
@@ -163,22 +165,21 @@ function PromptForm({ prompt, onDone }: { prompt: AuthPromptRequested; onDone: (
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
               />
-              {kind.type === "Passphrase" ? "Remember this passphrase" : "Remember this password"}
+              {kind.type === "Passphrase"
+                ? t("authPromptDialog.rememberPassphrase")
+                : t("authPromptDialog.rememberPassword")}
             </label>
-            {remember && (
-              <p className="muted">
-                Tenajlo keeps it in this computer&apos;s password store. To forget it, go to
-                Settings → Passwords.
-              </p>
-            )}
+            {remember && <p className="muted">{t("authPromptDialog.rememberNote")}</p>}
           </>
         )}
         <div className="dialog-actions">
           <button type="button" className="secondary" onClick={() => finish(false)}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" disabled={!canSubmit}>
-            {kind.type === "Passphrase" ? "Unlock" : "Sign in"}
+            {kind.type === "Passphrase"
+              ? t("authPromptDialog.unlock")
+              : t("authPromptDialog.signIn")}
           </button>
         </div>
       </form>
