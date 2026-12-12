@@ -85,29 +85,31 @@ fn validate(mut s: Settings) -> Result<Settings, SettingsError> {
         )));
     }
     if s.background_fetch_minutes > MAX_FETCH_MINUTES {
-        return Err(SettingsError::Invalid(
-            "Background fetch can be at most once a day (1440 minutes).".into(),
-        ));
+        return Err(SettingsError::Invalid(crate::i18n::t(
+            "settings.validation.backgroundFetchMax",
+        )));
     }
     if let Some(dir) = &s.default_clone_folder {
         if !Path::new(dir).is_absolute() {
-            return Err(SettingsError::Invalid(
-                "Choose a full folder path for new clones.".into(),
-            ));
+            return Err(SettingsError::Invalid(crate::i18n::t(
+                "settings.validation.cloneFolderNotAbsolute",
+            )));
         }
     }
     if let Some(git) = &s.git_path {
         if !Path::new(git).is_file() {
-            return Err(SettingsError::Invalid(format!(
-                "There's no program at {git}."
+            return Err(SettingsError::Invalid(crate::i18n::t_args(
+                "settings.validation.gitPathMissing",
+                &[("path", git)],
             )));
         }
     }
     if let Editor::Custom { path } = &mut s.editor {
         *path = path.trim().to_owned();
         if !Path::new(path.as_str()).is_file() {
-            return Err(SettingsError::Invalid(format!(
-                "There's no editor program at {path}."
+            return Err(SettingsError::Invalid(crate::i18n::t_args(
+                "settings.validation.editorPathMissing",
+                &[("path", path)],
             )));
         }
     }
