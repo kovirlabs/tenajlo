@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Branch, LocalChanges } from "../bindings";
 import { switchBranch } from "../api/branches";
+import { useT } from "../i18n";
 import { useBranchStore } from "../stores/branchStore";
 import { useChangesStore } from "../stores/changesStore";
 import { useUiStore } from "../stores/uiStore";
@@ -12,6 +13,7 @@ import { SwitchDialog } from "./branches/SwitchDialog";
 
 /** Toolbar "Current branch" dropdown: switch, create, delete. */
 export function BranchDropdown() {
+  const { t } = useT();
   const branches = useBranchStore((s) => s.branches);
   const head = useChangesStore((s) => s.status?.branch);
   const hasChanges = useChangesStore((s) => (s.status?.files.length ?? 0) > 0);
@@ -24,7 +26,7 @@ export function BranchDropdown() {
   const [menu, setMenu] = useState<{ name: string; x: number; y: number } | null>(null);
 
   // Status knows the branch name even before the first commit, when no refs exist yet.
-  const current = head?.name ?? (head?.tip ? "Detached HEAD" : "—");
+  const current = head?.name ?? (head?.tip ? t("branchDropdown.detachedHead") : "—");
   const needle = filter.trim().toLowerCase();
   const match = (b: Branch) => b.name.toLowerCase().includes(needle);
   const others = branches?.local.filter((b) => !b.isCurrent && match(b)) ?? [];
@@ -43,11 +45,11 @@ export function BranchDropdown() {
   return (
     <>
       <Popover
-        ariaLabel="Current branch"
+        ariaLabel={t("branchDropdown.currentBranch")}
         label={
           <>
             <span className="toolbar-label">
-              <small>Current branch</small>
+              <small>{t("branchDropdown.currentBranch")}</small>
               <span className="toolbar-value" title={current}>
                 {current}
               </span>
@@ -60,18 +62,18 @@ export function BranchDropdown() {
           <div className="picker">
             <input
               className="picker-filter"
-              placeholder="Filter"
-              aria-label="Filter branches"
+              placeholder={t("branchDropdown.filter")}
+              aria-label={t("branchDropdown.filterBranches")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               autoFocus
             />
             <div className="picker-list">
-              <Section title="Current branch">
+              <Section title={t("branchDropdown.currentBranch")}>
                 <li className="picker-item current">{current}</li>
               </Section>
               <BranchPullRequestSection close={close} />
-              <Section title="Other branches">
+              <Section title={t("branchDropdown.otherBranches")}>
                 {others.map((b) => (
                   <BranchItem
                     key={b.name}
@@ -85,7 +87,7 @@ export function BranchDropdown() {
                   />
                 ))}
               </Section>
-              <Section title="Remote branches">
+              <Section title={t("branchDropdown.remoteBranches")}>
                 {remote.map((b) => (
                   <BranchItem
                     key={b.name}
@@ -105,7 +107,7 @@ export function BranchDropdown() {
                   openDialog("newBranch");
                 }}
               >
-                New branch…
+                {t("branchDropdown.newBranch")}
               </button>
             </div>
           </div>
@@ -116,7 +118,13 @@ export function BranchDropdown() {
           x={menu.x}
           y={menu.y}
           onClose={() => setMenu(null)}
-          items={[{ label: "Delete…", onSelect: () => setToDelete(menu.name), disabled: busy }]}
+          items={[
+            {
+              label: t("branchDropdown.delete"),
+              onSelect: () => setToDelete(menu.name),
+              disabled: busy,
+            },
+          ]}
         />
       )}
       <SwitchDialog
