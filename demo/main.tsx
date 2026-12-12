@@ -12,6 +12,8 @@ import "../src/styles.css";
 const params = new URLSearchParams(location.search);
 const scene = params.get("scene") ?? "changes";
 const dark = params.get("theme") === "dark";
+// e.g. lang=de, to check translated layouts.
+const lang = params.get("lang") ?? "en";
 
 const conflict = scene === "conflict";
 const welcome = scene === "welcome";
@@ -29,7 +31,17 @@ mockIPC(
           lfsVersion: "git-lfs/3.8.0",
         };
       case "get_language_info":
-        return { current: "en", system: "en", available: [{ code: "en", name: "English" }] };
+        return {
+          current: lang,
+          system: lang,
+          available: [
+            { code: "en", name: "English" },
+            { code: "de", name: "Deutsch" },
+            { code: "es", name: "Español" },
+            { code: "fr", name: "Français" },
+            { code: "zh-Hans", name: "简体中文" },
+          ],
+        };
       case "get_settings":
         return {
           ...f.settings,

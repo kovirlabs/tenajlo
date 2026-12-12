@@ -18,7 +18,13 @@ pub const ENGLISH: &str = "en";
 
 /// Every bundled language: its code and file. `languages_match_locale_files` checks this
 /// against `locales/`.
-const BUNDLED: &[(&str, &str)] = &[(ENGLISH, include_str!("../../../locales/en.json"))];
+const BUNDLED: &[(&str, &str)] = &[
+    (ENGLISH, include_str!("../../../locales/en.json")),
+    ("de", include_str!("../../../locales/de.json")),
+    ("es", include_str!("../../../locales/es.json")),
+    ("fr", include_str!("../../../locales/fr.json")),
+    ("zh-Hans", include_str!("../../../locales/zh-Hans.json")),
+];
 
 type Messages = HashMap<String, String>;
 
