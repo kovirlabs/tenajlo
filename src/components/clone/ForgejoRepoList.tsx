@@ -3,6 +3,7 @@ import type { Account, RemoteRepository } from "../../bindings";
 import { useCloneStore } from "../../stores/cloneStore";
 import { useUiStore } from "../../stores/uiStore";
 import { InlineError } from "../InlineError";
+import { useT } from "../../i18n";
 
 type Props = {
   accounts: Account[];
@@ -20,6 +21,7 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
   const loading = useCloneStore((s) => account !== null && s.loadingAccount === account.id);
   const error = useCloneStore((s) => s.listError);
   const loadRepos = useCloneStore((s) => s.loadRepos);
+  const { t } = useT();
 
   useEffect(() => {
     if (account && !account.needsSignIn) void loadRepos(account.id);
@@ -28,9 +30,9 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
   if (!account) {
     return (
       <div className="clone-empty">
-        <p>Sign in to your Forgejo server to see the repositories you can clone.</p>
+        <p>{t("forgejoRepoList.signInIntro")}</p>
         <button type="button" onClick={() => useUiStore.getState().openSettings("accounts")}>
-          Sign in to Forgejo…
+          {t("forgejoRepoList.signIn")}
         </button>
       </div>
     );
@@ -39,9 +41,9 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
   if (account.needsSignIn) {
     return (
       <div className="clone-empty">
-        <p>Your sign-in for {account.baseUrl} has stopped working.</p>
+        <p>{t("forgejoRepoList.signInStopped", { server: account.baseUrl })}</p>
         <button type="button" onClick={() => useUiStore.getState().signInAgain(account.id)}>
-          Sign in again
+          {t("forgejoRepoList.signInAgain")}
         </button>
       </div>
     );
@@ -55,21 +57,21 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
       <div className="clone-list-controls">
         {accounts.length > 1 && (
           <select
-            aria-label="Account"
+            aria-label={t("forgejoRepoList.account")}
             value={account.id}
             onChange={(e) => setAccountId(e.target.value)}
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.login} on {a.baseUrl}
+                {t("forgejoRepoList.accountOption", { login: a.login, server: a.baseUrl })}
               </option>
             ))}
           </select>
         )}
         <input
           className="clone-filter"
-          placeholder="Filter"
-          aria-label="Filter repositories"
+          placeholder={t("forgejoRepoList.filter")}
+          aria-label={t("forgejoRepoList.filterLabel")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           autoFocus
@@ -80,13 +82,15 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
           disabled={loading}
           onClick={() => void loadRepos(account.id, true)}
         >
-          Refresh
+          {t("common.refresh")}
         </button>
       </div>
       <InlineError error={error} />
-      <ul className="clone-repo-list" role="listbox" aria-label="Repositories">
-        {loading && !list && <li className="muted picker-empty">Loading repositories…</li>}
-        {list && repos.length === 0 && <li className="muted picker-empty">No repositories</li>}
+      <ul className="clone-repo-list" role="listbox" aria-label={t("forgejoRepoList.repositories")}>
+        {loading && !list && <li className="muted picker-empty">{t("forgejoRepoList.loading")}</li>}
+        {list && repos.length === 0 && (
+          <li className="muted picker-empty">{t("forgejoRepoList.empty")}</li>
+        )}
         {repos.map((r) => (
           <li key={r.fullName} role="option" aria-selected={r.fullName === selected}>
             <button
@@ -96,8 +100,8 @@ export function ForgejoRepoList({ accounts, selected, onSelect }: Props) {
             >
               <span>
                 {r.owner}/<strong>{r.name}</strong>
-                {r.private && <span className="badge">Private</span>}
-                {r.archived && <span className="badge">Archived</span>}
+                {r.private && <span className="badge">{t("forgejoRepoList.private")}</span>}
+                {r.archived && <span className="badge">{t("forgejoRepoList.archived")}</span>}
               </span>
               {r.description && <span className="muted clone-repo-desc">{r.description}</span>}
             </button>

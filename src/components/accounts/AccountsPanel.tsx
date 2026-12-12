@@ -3,6 +3,7 @@ import type { Account } from "../../bindings";
 import { useAccountStore } from "../../stores/accountStore";
 import { useUiStore } from "../../stores/uiStore";
 import { SignInForm } from "./SignInForm";
+import { useT } from "../../i18n";
 
 /** Settings → Accounts: list, sign in, sign out, sign in again. Mounted only while shown. */
 export function AccountsPanel({ onClose }: { onClose: () => void }) {
@@ -15,6 +16,7 @@ export function AccountsPanel({ onClose }: { onClose: () => void }) {
   const initialReauth = useUiStore((s) => s.signInAgainId);
   const [reauthId, setReauthId] = useState(initialReauth);
   const reauth = accounts.find((a) => a.id === reauthId) ?? null;
+  const { t, tx } = useT();
 
   useEffect(() => {
     void load();
@@ -24,8 +26,10 @@ export function AccountsPanel({ onClose }: { onClose: () => void }) {
     return (
       <>
         <p>
-          Your sign-in for <strong>{reauth.baseUrl}</strong> ({reauth.login}) has stopped working.
-          Create a new access token and paste it below.
+          {tx("accountsPanel.reauthIntro", {
+            server: <strong>{reauth.baseUrl}</strong>,
+            login: reauth.login,
+          })}
         </p>
         <SignInForm
           initialServer={reauth.baseUrl}
@@ -43,11 +47,7 @@ export function AccountsPanel({ onClose }: { onClose: () => void }) {
   if (signingIn || (loaded && accounts.length === 0)) {
     return (
       <>
-        {accounts.length === 0 && (
-          <p>
-            Sign in to your Forgejo server to clone its repositories and push without passwords.
-          </p>
-        )}
+        {accounts.length === 0 && <p>{t("accountsPanel.signInIntro")}</p>}
         <SignInForm
           onSignedIn={() => {
             void load().then(() => setSigningIn(false));
@@ -78,7 +78,7 @@ export function AccountsPanel({ onClose }: { onClose: () => void }) {
       </ul>
       <div className="dialog-actions">
         <button type="button" className="secondary" onClick={() => setSigningIn(true)}>
-          Sign in to another server…
+          {t("accountsPanel.signInAnother")}
         </button>
       </div>
     </div>
@@ -102,33 +102,36 @@ function AccountRow({
   onCancel,
   onConfirm,
 }: RowProps) {
+  const { t } = useT();
   return (
     <li className="account-row">
       <div>
         <strong>{account.displayName}</strong>
         {account.displayName !== account.login && <span className="muted"> ({account.login})</span>}
         <div className="muted">{account.baseUrl}</div>
-        {account.needsSignIn && <div className="form-error">Sign-in has stopped working</div>}
+        {account.needsSignIn && (
+          <div className="form-error">{t("accountsPanel.signInStopped")}</div>
+        )}
       </div>
       {confirming ? (
         <div className="account-confirm">
-          <span>Sign out? The saved token will be removed from this computer.</span>
+          <span>{t("accountsPanel.confirmSignOut")}</span>
           <button type="button" className="secondary" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="button" className="danger" onClick={onConfirm}>
-            Sign out
+            {t("common.signOut")}
           </button>
         </div>
       ) : (
         <div className="account-actions">
           {account.needsSignIn && (
             <button type="button" onClick={onSignInAgain}>
-              Sign in again
+              {t("accountsPanel.signInAgain")}
             </button>
           )}
           <button type="button" className="secondary" onClick={onSignOut}>
-            Sign out
+            {t("common.signOut")}
           </button>
         </div>
       )}

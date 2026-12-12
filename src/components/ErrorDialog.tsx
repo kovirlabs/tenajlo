@@ -3,17 +3,18 @@ import { useSyncStore } from "../stores/syncStore";
 import { useUiStore } from "../stores/uiStore";
 import { ErrorDetails } from "./ErrorDetails";
 import { Modal } from "./Modal";
+import { t, useT } from "../i18n";
 
 /** A title that says what happened; "Something went wrong" only for real failures. */
 export function errorTitle(error: AppError | null): string {
-  if (error?.gitKind === "PushRejected") return "The server has newer commits";
-  if (error?.gitKind === "PullDiverged") return "You and the server both have new commits";
-  if (error?.gitKind === "LfsFileLocked") return "Someone else has these files locked";
-  if (error?.gitKind === "LfsAlreadyLocked") return "This file is already locked";
-  if (error?.gitKind === "LfsLockNotYours") return "This lock is someone else's";
-  if (error?.kind === "SignInRequired") return "Sign in again";
-  if (error?.kind === "InvalidInput") return "Can't do that";
-  return "Something went wrong";
+  if (error?.gitKind === "PushRejected") return t("errorDialog.pushRejected");
+  if (error?.gitKind === "PullDiverged") return t("errorDialog.pullDiverged");
+  if (error?.gitKind === "LfsFileLocked") return t("errorDialog.lfsFileLocked");
+  if (error?.gitKind === "LfsAlreadyLocked") return t("errorDialog.lfsAlreadyLocked");
+  if (error?.gitKind === "LfsLockNotYours") return t("errorDialog.lfsLockNotYours");
+  if (error?.kind === "SignInRequired") return t("errorDialog.signInRequired");
+  if (error?.kind === "InvalidInput") return t("errorDialog.invalidInput");
+  return t("errorDialog.generic");
 }
 
 /** Modal for command errors: plain message first, raw output behind "Details" (spec §8.2). */
@@ -24,6 +25,8 @@ export function ErrorDialog() {
   const reauthId = error?.kind === "SignInRequired" ? error.accountId : null;
   const canMerge = error?.gitKind === "PullDiverged";
   const canPull = error?.gitKind === "PushRejected";
+  // Re-render on a language change; errorTitle reads the current language.
+  const { t } = useT();
   return (
     <Modal open={error !== null} title={errorTitle(error)} onClose={dismiss}>
       {error && (
@@ -34,16 +37,16 @@ export function ErrorDialog() {
             {reauthId ? (
               <>
                 <button type="button" className="secondary" onClick={dismiss}>
-                  Not now
+                  {t("errorDialog.notNow")}
                 </button>
                 <button type="button" onClick={() => signInAgain(reauthId)} autoFocus>
-                  Sign in again
+                  {t("errorDialog.signInAgain")}
                 </button>
               </>
             ) : canMerge ? (
               <>
                 <button type="button" className="secondary" onClick={dismiss}>
-                  Not now
+                  {t("errorDialog.notNow")}
                 </button>
                 <button
                   type="button"
@@ -53,13 +56,13 @@ export function ErrorDialog() {
                   }}
                   autoFocus
                 >
-                  Merge the server's changes
+                  {t("errorDialog.mergeServerChanges")}
                 </button>
               </>
             ) : canPull ? (
               <>
                 <button type="button" className="secondary" onClick={dismiss}>
-                  Not now
+                  {t("errorDialog.notNow")}
                 </button>
                 <button
                   type="button"
@@ -69,12 +72,12 @@ export function ErrorDialog() {
                   }}
                   autoFocus
                 >
-                  Get the server&apos;s commits
+                  {t("errorDialog.getServerCommits")}
                 </button>
               </>
             ) : (
               <button type="button" onClick={dismiss} autoFocus>
-                OK
+                {t("common.ok")}
               </button>
             )}
           </div>
