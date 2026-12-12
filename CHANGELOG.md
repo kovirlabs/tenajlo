@@ -8,6 +8,9 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ### Added
 
+- **Language setting.** Settings → Appearance has a **Language** menu. Tenajlo uses the same
+  language as your computer unless you pick another, and switches at once, without a restart.
+  (The translations themselves come in the next changes; so far only English is bundled.)
 - **Open in Tenajlo links.** A `tenajlo://clone?url=…` link opens Tenajlo (or brings the
   running copy to the front) with the Clone dialog on the **URL** tab and the address filled
   in. Forgejo administrators can add **Open with Tenajlo** to every repository's clone menu

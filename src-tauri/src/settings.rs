@@ -73,6 +73,17 @@ fn validate(mut s: Settings) -> Result<Settings, SettingsError> {
     let clean = |p: Option<String>| p.map(|p| p.trim().to_owned()).filter(|p| !p.is_empty());
     s.default_clone_folder = clean(s.default_clone_folder);
     s.git_path = clean(s.git_path);
+    s.language = clean(s.language);
+    if let Some(code) = s
+        .language
+        .as_deref()
+        .filter(|c| !crate::i18n::is_supported(c))
+    {
+        return Err(SettingsError::Invalid(crate::i18n::t_args(
+            "error.unknownLanguage",
+            &[("language", code)],
+        )));
+    }
     if s.background_fetch_minutes > MAX_FETCH_MINUTES {
         return Err(SettingsError::Invalid(
             "Background fetch can be at most once a day (1440 minutes).".into(),
@@ -126,6 +137,10 @@ mod tests {
         assert_eq!(SettingsManager::load(dir.path()).get(), saved);
 
         for bad in [
+            Settings {
+                language: Some("xx".into()),
+                ..Settings::default()
+            },
             Settings {
                 background_fetch_minutes: 5000,
                 ..Settings::default()

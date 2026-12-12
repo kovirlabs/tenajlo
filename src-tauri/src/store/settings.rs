@@ -63,6 +63,8 @@ pub struct Settings {
     pub welcome_completed: bool,
     /// Check GitHub Releases for a newer Tenajlo at startup (spec §10 item 8).
     pub check_for_updates: bool,
+    /// The app's language (`de`, `zh-Hans`, …); `None` = the same as this computer (spec §8.4).
+    pub language: Option<String>,
 }
 
 impl Default for Settings {
@@ -77,6 +79,7 @@ impl Default for Settings {
             editor: Editor::SystemDefault,
             welcome_completed: false,
             check_for_updates: true,
+            language: None,
         }
     }
 }
