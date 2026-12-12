@@ -302,7 +302,12 @@ Tenajlo uses your computer's own SSH (on Windows, the built-in OpenSSH and its s
   **Rebase**, for experienced Git users), how often to check the server,
   whether to show a notification when the server has new commits on your branch (only while
   you're using another window), and which editor opens files.
-- **Appearance:** light, dark, or the same as your computer.
+- **Appearance:** light, dark, or the same as your computer, and the **Language**: English,
+  Deutsch, Español, Français or 简体中文. Tenajlo uses your computer's language when it has it
+  (otherwise English) unless you pick one here, and switches at once, without a restart. Git's
+  own messages, such as the details of an error, stay in English. The translations are new:
+  corrections are welcome (see
+  [Contributing](https://github.com/kovirlabs/tenajlo/blob/main/CONTRIBUTING.md)).
 - **About:** Tenajlo's version, its log files, and **Updates**. Tenajlo checks for a new
   version when it starts (turn this off with **Check for updates when Tenajlo starts**) and
   shows a banner when one is available. **Install and restart** downloads it, checks it's
