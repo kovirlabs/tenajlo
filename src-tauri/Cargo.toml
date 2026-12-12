@@ -43,7 +43,7 @@ specta-typescript = { version = "0.0.12", optional = true }
 dunce = "1"
 tauri-plugin-dialog = "2.8"
 uuid = { version = "1", features = ["v4", "serde"] }
-notify-debouncer-full = "0.7.0"
+notify-debouncer-full = "0.8.0"
 trash = "5.2.9"
 getrandom = "0.4"
 tenajlo-askpass = { version = "0.1.0", path = "../crates/askpass" }
