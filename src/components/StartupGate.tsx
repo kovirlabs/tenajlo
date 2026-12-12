@@ -3,6 +3,7 @@ import type { GitVersion } from "../bindings";
 import { useAppStore } from "../stores/appStore";
 import { useSettingsStore } from "../stores/settingsStore";
 import { ErrorDetails } from "./ErrorDetails";
+import { useT } from "../i18n";
 
 const formatVersion = (v: GitVersion) => `${v.major}.${v.minor}.${v.patch}`;
 
@@ -12,6 +13,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
   const runGitCheck = useAppStore((s) => s.runGitCheck);
 
   const loadSettings = useSettingsStore((s) => s.load);
+  const { t } = useT();
 
   useEffect(() => {
     // Settings first: they may name a different git program.
@@ -22,7 +24,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
     case "checking":
       return (
         <main className="centered" aria-busy="true">
-          <p>Checking for Git…</p>
+          <p>{t("startup.checkingGit")}</p>
         </main>
       );
     case "ready":
@@ -30,16 +32,19 @@ export function StartupGate({ children }: { children: ReactNode }) {
     case "unsupported":
       return (
         <Blocker
-          title="Git needs an update"
-          message={`Tenajlo needs Git ${formatVersion(gitCheck.info.minimum)} or newer. This computer has Git ${formatVersion(gitCheck.info.version)}. Update Git, then try again.`}
-          details={`Git found at: ${gitCheck.info.path}`}
+          title={t("startup.gitOutdated.title")}
+          message={t("startup.gitOutdated.message", {
+            minimum: formatVersion(gitCheck.info.minimum),
+            version: formatVersion(gitCheck.info.version),
+          })}
+          details={t("startup.gitOutdated.details", { path: gitCheck.info.path })}
           onRetry={() => void runGitCheck()}
         />
       );
     case "failed":
       return (
         <Blocker
-          title="Git isn't available"
+          title={t("startup.gitMissing.title")}
           message={gitCheck.error.message}
           details={gitCheck.error.details}
           onRetry={() => void runGitCheck()}
@@ -56,6 +61,7 @@ type BlockerProps = {
 };
 
 function Blocker({ title, message, details, onRetry }: BlockerProps) {
+  const { t } = useT();
   return (
     <main className="centered">
       <div className="blocker" role="alert">
@@ -63,7 +69,7 @@ function Blocker({ title, message, details, onRetry }: BlockerProps) {
         <p>{message}</p>
         <ErrorDetails details={details} />
         <button type="button" onClick={onRetry}>
-          Try again
+          {t("common.tryAgain")}
         </button>
         <UseDefaultGit onDone={onRetry} />
       </div>
@@ -75,6 +81,7 @@ function Blocker({ title, message, details, onRetry }: BlockerProps) {
 function UseDefaultGit({ onDone }: { onDone: () => void }) {
   const gitPath = useSettingsStore((s) => s.settings?.gitPath ?? null);
   const update = useSettingsStore((s) => s.update);
+  const { t } = useT();
   if (!gitPath) return null;
   return (
     <button
@@ -82,7 +89,7 @@ function UseDefaultGit({ onDone }: { onDone: () => void }) {
       className="secondary"
       onClick={() => void update({ gitPath: null }).then(onDone)}
     >
-      Use the default Git
+      {t("startup.useDefaultGit")}
     </button>
   );
 }

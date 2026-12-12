@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { AppError, Settings, Theme } from "../bindings";
 import * as api from "../api/settings";
+import { getLanguageInfo } from "../api/language";
+import { useLanguageStore } from "../i18n";
 
 type SettingsState = {
   settings: Settings | null;
@@ -16,12 +18,22 @@ export function applyTheme(theme: Theme) {
   else root.dataset.theme = theme.toLowerCase();
 }
 
+/** Picks up the language Rust chose. If that fails, the text stays as it is (English at startup). */
+async function refreshLanguage() {
+  try {
+    useLanguageStore.getState().setInfo(await getLanguageInfo());
+  } catch (e) {
+    console.warn("couldn't load the app language", e);
+  }
+}
+
 export const useSettingsStore = create<SettingsState>((set, get) => ({
   settings: null,
 
   load: async () => {
     const settings = await api.getSettings();
     applyTheme(settings.theme);
+    await refreshLanguage();
     set({ settings });
   },
 
@@ -31,6 +43,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const res = await api.saveSettings({ ...current, ...change });
     if (res.status === "error") return res.error;
     applyTheme(res.data.theme);
+    if (res.data.language !== current.language) await refreshLanguage();
     set({ settings: res.data });
     return null;
   },
