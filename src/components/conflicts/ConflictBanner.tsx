@@ -6,11 +6,39 @@ import { useUiStore } from "../../stores/uiStore";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { t, tn, useT, type MessageKey } from "../../i18n";
 
-const NAMES: Record<OperationKind, MessageKey> = {
-  Merge: "conflictBanner.op.merge",
-  Rebase: "conflictBanner.op.rebase",
-  CherryPick: "conflictBanner.op.cherryPick",
-  Revert: "conflictBanner.op.revert",
+type OperationText = {
+  startedOutside: MessageKey;
+  abort: MessageKey;
+  abortTitle: MessageKey;
+  abortBody: MessageKey;
+};
+
+/** One full sentence per operation: articles and genders differ by noun in other languages. */
+const TEXT: Record<OperationKind, OperationText> = {
+  Merge: {
+    startedOutside: "conflictBanner.merge.startedOutside",
+    abort: "conflictBanner.merge.abort",
+    abortTitle: "conflictBanner.merge.abortTitle",
+    abortBody: "conflictBanner.merge.abortBody",
+  },
+  Rebase: {
+    startedOutside: "conflictBanner.rebase.startedOutside",
+    abort: "conflictBanner.rebase.abort",
+    abortTitle: "conflictBanner.rebase.abortTitle",
+    abortBody: "conflictBanner.rebase.abortBody",
+  },
+  CherryPick: {
+    startedOutside: "conflictBanner.cherryPick.startedOutside",
+    abort: "conflictBanner.cherryPick.abort",
+    abortTitle: "conflictBanner.cherryPick.abortTitle",
+    abortBody: "conflictBanner.cherryPick.abortBody",
+  },
+  Revert: {
+    startedOutside: "conflictBanner.revert.startedOutside",
+    abort: "conflictBanner.revert.abort",
+    abortTitle: "conflictBanner.revert.abortTitle",
+    abortBody: "conflictBanner.revert.abortBody",
+  },
 };
 
 /** Shown while a merge (or a rebase started elsewhere) is in progress (spec §8.1). */
@@ -24,17 +52,16 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
   const operation = state?.operation ?? null;
   if (!state || (!operation && state.conflicts.length === 0)) return null;
 
-  const name = t(operation ? NAMES[operation] : "conflictBanner.op.other");
-  let heading: string;
+  const text = operation ? TEXT[operation] : null;
+  let heading = t("conflictBanner.someConflicts");
   if (state.conflicts.length > 0) {
-    heading =
-      operation === "Merge"
-        ? tn("conflictBanner.resolveToMerge", state.conflicts.length)
-        : t("conflictBanner.someConflicts");
+    if (operation === "Merge")
+      heading = tn("conflictBanner.resolveToMerge", state.conflicts.length);
   } else if (operation === "Merge") {
     heading = t("conflictBanner.allResolved");
-  } else {
-    heading = t("conflictBanner.outsideInProgress", { operation: name });
+  } else if (text) {
+    // With no conflicts left, an operation is always in progress here (see the early return).
+    heading = t(text.startedOutside);
   }
 
   const open = async (path: string) => {
@@ -68,23 +95,25 @@ export function ConflictBanner({ repoId }: { repoId: string }) {
           ))}
         </ul>
       )}
-      {operation && (
+      {text && (
         <button type="button" className="secondary" onClick={() => setConfirmAbort(true)}>
-          {t("conflictBanner.abort", { operation: name })}
+          {t(text.abort)}
         </button>
       )}
-      <ConfirmDialog
-        open={confirmAbort}
-        title={t("conflictBanner.abortTitle", { operation: name })}
-        confirmLabel={t("conflictBanner.abort", { operation: name })}
-        onCancel={() => setConfirmAbort(false)}
-        onConfirm={() => {
-          setConfirmAbort(false);
-          void abort();
-        }}
-      >
-        <p>{t("conflictBanner.abortBody", { operation: name })}</p>
-      </ConfirmDialog>
+      {text && (
+        <ConfirmDialog
+          open={confirmAbort}
+          title={t(text.abortTitle)}
+          confirmLabel={t(text.abort)}
+          onCancel={() => setConfirmAbort(false)}
+          onConfirm={() => {
+            setConfirmAbort(false);
+            void abort();
+          }}
+        >
+          <p>{t(text.abortBody)}</p>
+        </ConfirmDialog>
+      )}
       <ConfirmDialog
         open={confirmMarkers !== null}
         title={t("conflictBanner.markersTitle")}
