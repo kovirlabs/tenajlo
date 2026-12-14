@@ -6,6 +6,12 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In Chinese, the **Settings** button no longer breaks onto two lines in a narrow window.
+- German: the toolbar now says "Zuletzt geprüft: …" for when Tenajlo last checked for
+  changes, which reads better than "Geprüft …".
+
 ## [1.5.0] - 2026-12-12
 
 ### Added
