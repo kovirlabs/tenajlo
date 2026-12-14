@@ -6,6 +6,13 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Updated the library that creates SSH keys (ssh-key 0.7). The older version listed an RSA
+  library with a known timing weakness (the "Marvin Attack") as an optional dependency.
+  Tenajlo never built or used it, since it only creates Ed25519 keys, but it no longer
+  appears in the dependency list at all.
+
 ## [1.5.0] - 2026-12-12
 
 ### Added
