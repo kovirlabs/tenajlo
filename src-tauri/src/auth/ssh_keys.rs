@@ -10,7 +10,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use ssh_key::rand_core::OsRng;
+use ssh_key::getrandom::SysRng;
+use ssh_key::rand_core::UnwrapErr;
 use ssh_key::{Algorithm, HashAlg, LineEnding, PrivateKey, PublicKey};
 
 use super::secrets::Secret;
@@ -128,7 +129,7 @@ fn describe(file_name: &str, key: &PublicKey) -> LocalSshKey {
     LocalSshKey {
         file_name: file_name.to_owned(),
         key_type: key.algorithm().as_str().to_owned(),
-        comment: key.comment().to_owned(),
+        comment: key.comment().as_str_lossy().to_owned(),
         fingerprint: key.fingerprint(HashAlg::Sha256).to_string(),
     }
 }
@@ -149,13 +150,14 @@ pub fn generate(
         }
     }
 
-    let mut key = PrivateKey::random(&mut OsRng, Algorithm::Ed25519)
+    let mut rng = UnwrapErr(SysRng);
+    let mut key = PrivateKey::random(&mut rng, Algorithm::Ed25519)
         .map_err(|e| SshKeyError::Generate(e.to_string()))?;
     key.set_comment(comment.trim());
     let public = key.public_key().clone();
     if let Some(pass) = passphrase.filter(|p| !p.expose().is_empty()) {
         key = key
-            .encrypt(&mut OsRng, pass.expose())
+            .encrypt(&mut rng, pass.expose())
             .map_err(|e| SshKeyError::Generate(e.to_string()))?;
     }
     let private_text = key
