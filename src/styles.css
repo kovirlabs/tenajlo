@@ -185,6 +185,13 @@ button:focus-visible {
   flex: none;
 }
 
+/* Never shrink: Chinese text can break between any two characters, so a squeezed
+   button would stack "设置" onto two lines. The dropdowns shrink instead. */
+.toolbar-settings {
+  flex: none;
+  white-space: nowrap;
+}
+
 .popover {
   position: relative;
   height: 100%;
