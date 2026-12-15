@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
 # scripts/update-packaging.mjs rewrites these two lines for each release.
-$url64 = 'https://github.com/kovirlabs/tenajlo/releases/download/v1.4.0/Tenajlo_1.4.0_x64-setup.exe'
-$checksum64 = '44d9d316e72cc01ec98a731bc2b65caf0e38136cd8902d407b813feb15401f33'
+$url64 = 'https://github.com/kovirlabs/tenajlo/releases/download/v1.5.1/Tenajlo_1.5.1_x64-setup.exe'
+$checksum64 = '997637e633348f8a1137fc61d527344c7fff5e50d9655c4e2eaf06491ffef3ed'
 
 # Tauri's NSIS installer is per-user (%LocalAppData%\Tenajlo) and needs no admin rights.
 # /S runs it silently.

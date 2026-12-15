@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.1",
   "description": "Desktop Git client for self-hosted Forgejo",
   "homepage": "https://kovirlabs.github.io/tenajlo/",
   "license": "Apache-2.0",
@@ -9,8 +9,8 @@
   ],
   "architecture": {
     "64bit": {
-      "url": "https://github.com/kovirlabs/tenajlo/releases/download/v1.4.0/Tenajlo_1.4.0_x64-setup.exe#/dl.7z",
-      "hash": "44d9d316e72cc01ec98a731bc2b65caf0e38136cd8902d407b813feb15401f33"
+      "url": "https://github.com/kovirlabs/tenajlo/releases/download/v1.5.1/Tenajlo_1.5.1_x64-setup.exe#/dl.7z",
+      "hash": "997637e633348f8a1137fc61d527344c7fff5e50d9655c4e2eaf06491ffef3ed"
     }
   },
   "post_install": "Remove-Item \"$dir\\`$*\", \"$dir\\uninstall*\" -Force -Recurse -ErrorAction Ignore",
