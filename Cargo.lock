@@ -5170,7 +5170,7 @@ dependencies = [
 
 [[package]]
 name = "tenajlo"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "base64 0.23.1",
  "dunce",
