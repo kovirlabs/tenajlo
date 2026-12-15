@@ -6,6 +6,12 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In Chinese, the **Settings** button no longer breaks onto two lines in a narrow window.
+- German: the toolbar now says "Zuletzt geprüft: …" for when Tenajlo last checked for
+  changes, which reads better than "Geprüft …".
+
 ### Security
 
 - Updated the library that creates SSH keys (ssh-key 0.7). The older version listed an RSA

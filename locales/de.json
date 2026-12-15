@@ -79,7 +79,7 @@
   "size.bytes#one": "{count} Byte",
   "size.bytes#other": "{count} Byte",
   "syncButton.neverChecked": "Noch nie geprüft",
-  "syncButton.checked": "Geprüft {when}",
+  "syncButton.checked": "Zuletzt geprüft: {when}",
   "syncButton.publishBranch": "Branch veröffentlichen",
   "syncButton.publishBranchDetail": "Diesen Branch auf {remote} bereitstellen",
   "syncButton.publishBranchTooltip": "Dieser Branch ist nur auf deinem Computer. Klicke, um ihn auf {remote} bereitzustellen (git push).",
