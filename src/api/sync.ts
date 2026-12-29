@@ -4,6 +4,7 @@ import {
   type AuthAnswer,
   type AuthPromptRequested,
   type GitProgress,
+  type RememberFailed,
   type SyncRequest,
   type SyncState,
 } from "../bindings";
@@ -38,4 +39,9 @@ export function onProgress(cb: (p: GitProgress) => void): Promise<() => void> {
 
 export function onAuthPrompt(cb: (p: AuthPromptRequested) => void): Promise<() => void> {
   return events.authPromptRequested.listen((e) => cb(e.payload));
+}
+
+/** Something the user asked to remember couldn't be saved; the operation itself went on. */
+export function onRememberFailed(cb: (f: RememberFailed) => void): Promise<() => void> {
+  return events.rememberFailed.listen((e) => cb(e.payload));
 }

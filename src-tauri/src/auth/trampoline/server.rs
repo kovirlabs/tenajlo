@@ -9,7 +9,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 
 use super::handlers::{answer, credential};
-use super::{Inner, PromptFn, Trampoline};
+use super::{Inner, PromptFn, SaveFailedFn, Trampoline};
 use crate::auth::saved_secrets::SavedSecrets;
 
 /// How long a connected helper has to send its request line.
@@ -20,6 +20,7 @@ impl Trampoline {
         prompt: PromptFn,
         prompt_timeout: Duration,
         saved: Option<Arc<SavedSecrets>>,
+        on_save_failed: Option<SaveFailedFn>,
     ) -> std::io::Result<Self> {
         let listener = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).await?;
         let port = listener.local_addr()?.port();
@@ -30,6 +31,7 @@ impl Trampoline {
             prompt,
             prompt_timeout,
             saved,
+            on_save_failed,
         });
         let server = inner.clone();
         tokio::spawn(async move {

@@ -8,8 +8,9 @@ use crate::auth::prompt::{parse_prompt, PromptKind};
 use crate::auth::saved_secrets::SavedSecrets;
 use crate::auth::secrets::Secret;
 
-/// Credential-helper request: answered from the operation's account if it has one, else
-/// from remembered logins.
+/// Credential-helper request: answered from the operation's account if it's about that
+/// account, else (no account, another user, another host such as an LFS server) from
+/// remembered logins.
 pub(super) async fn credential(inner: &Inner, req: &Request) -> Fields {
     let remember = {
         let mut ops = inner.lock();
@@ -18,26 +19,28 @@ pub(super) async fn credential(inner: &Inner, req: &Request) -> Fields {
             return Vec::new();
         };
         if let Some(account) = &entry.account {
-            // `store` and `erase` are ignored (see [`credential_helper::answer`]).
-            return match credential_helper::answer(account, req.op, &req.fields) {
-                Some(fields) => {
-                    entry.account_used = true;
-                    fields
-                }
-                None => Vec::new(),
-            };
+            if let Some(fields) = credential_helper::answer(account, req.op, &req.fields) {
+                entry.account_used = true;
+                return fields;
+            }
+            // `store` and `erase` of the account's own token: sign-in manages it, so it's
+            // never copied to the remembered logins.
+            if credential_helper::is_for(account, &req.fields) {
+                return Vec::new();
+            }
         }
         entry.remember_login
     };
     let Some(saved) = &inner.saved else {
         return Vec::new();
     };
-    saved_login(saved, req.op, &req.fields, remember).await
+    saved_login(inner, saved, req.op, &req.fields, remember).await
 }
 
 /// `get` answers from a remembered login; `store` saves the login the user asked to remember;
 /// `erase` forgets a remembered login the server rejected.
 async fn saved_login(
+    inner: &Inner,
     saved: &SavedSecrets,
     op: Option<CredentialOp>,
     fields: &Fields,
@@ -66,6 +69,7 @@ async fn saved_login(
                 let password = Secret::new(password.to_owned());
                 if let Err(e) = saved.save_login(protocol, host, username, password).await {
                     tracing::warn!(error = %e, "could not remember a login");
+                    inner.report_save_failure(e);
                 }
             }
             Vec::new()
@@ -154,6 +158,7 @@ pub(super) async fn answer(inner: &Inner, req: Request) -> Option<String> {
                 let passphrase = Secret::new(answer.secret.clone());
                 if let Err(e) = saved.save_passphrase(&key, passphrase).await {
                     tracing::warn!(error = %e, "could not remember an SSH key passphrase");
+                    inner.report_save_failure(e);
                 }
             }
             Some(answer.secret)

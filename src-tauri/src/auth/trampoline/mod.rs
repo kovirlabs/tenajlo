@@ -5,8 +5,8 @@
 //!
 //! Operations on an account's server also get an [`AccountCredential`]: in credential-helper
 //! mode the trampoline answers git's `get` with the account's login and PAT, only for that
-//! server's protocol and host. Other HTTPS operations get [`SavedSecrets`] logins instead, as
-//! a helper after the user's own; SSH passphrases the user chose to remember are answered
+//! server's protocol and host. Everything else over HTTPS gets [`SavedSecrets`] logins; without
+//! an account that helper comes after the user's own. SSH passphrases the user chose to remember are answered
 //! without a dialog.
 
 mod handlers;
@@ -23,7 +23,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::credential_helper::AccountCredential;
 use super::prompt::{AuthAnswer, PromptKind};
-use super::saved_secrets::SavedSecrets;
+use super::saved_secrets::{SavedSecretError, SavedSecrets};
 
 pub use token::OpToken;
 
@@ -42,6 +42,9 @@ pub struct PendingPrompt {
 pub type PromptFn = Arc<
     dyn Fn(PendingPrompt) -> Pin<Box<dyn Future<Output = Option<AuthAnswer>> + Send>> + Send + Sync,
 >;
+
+/// Told when something the user asked to remember couldn't be saved.
+pub type SaveFailedFn = Arc<dyn Fn(SavedSecretError) + Send + Sync>;
 
 struct OpEntry {
     repo_id: String,
@@ -68,6 +71,7 @@ struct Inner {
     prompt_timeout: Duration,
     /// Remembered logins and passphrases; `None` in tests that don't need them.
     saved: Option<Arc<SavedSecrets>>,
+    on_save_failed: Option<SaveFailedFn>,
 }
 
 /// The running trampoline server. Cheap to clone.
@@ -79,15 +83,17 @@ pub struct Trampoline {
 impl Trampoline {
     /// Binds `127.0.0.1:0` and starts accepting helper connections. Nothing is remembered.
     pub async fn start(prompt: PromptFn) -> std::io::Result<Self> {
-        Self::spawn(prompt, PROMPT_TIMEOUT, None).await
+        Self::spawn(prompt, PROMPT_TIMEOUT, None, None).await
     }
 
-    /// Like [`Self::start`], also answering from and saving to `saved`.
+    /// Like [`Self::start`], also answering from and saving to `saved`. `on_save_failed`
+    /// hears about anything that couldn't be saved.
     pub async fn start_with_saved(
         prompt: PromptFn,
         saved: Arc<SavedSecrets>,
+        on_save_failed: SaveFailedFn,
     ) -> std::io::Result<Self> {
-        Self::spawn(prompt, PROMPT_TIMEOUT, Some(saved)).await
+        Self::spawn(prompt, PROMPT_TIMEOUT, Some(saved), Some(on_save_failed)).await
     }
 
     /// Like [`Self::start`] with a custom prompt timeout (tests).
@@ -95,13 +101,19 @@ impl Trampoline {
         prompt: PromptFn,
         prompt_timeout: Duration,
     ) -> std::io::Result<Self> {
-        Self::spawn(prompt, prompt_timeout, None).await
+        Self::spawn(prompt, prompt_timeout, None, None).await
     }
 }
 
 impl Inner {
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, OpEntry>> {
         self.ops.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn report_save_failure(&self, error: SavedSecretError) {
+        if let Some(report) = &self.on_save_failed {
+            report(error);
+        }
     }
 }
 

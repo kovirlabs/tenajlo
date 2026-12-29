@@ -406,6 +406,7 @@
   "error.savedSecretReadOnly": "Deine gespeicherten Passwörter wurden von einer neueren Version von Tenajlo geändert und können deshalb hier nicht bearbeitet werden. Aktualisiere Tenajlo.",
   "error.savedSecretKeychain": "Tenajlo konnte nicht auf den Passwortspeicher dieses Computers zugreifen.",
   "error.savedSecretStore": "Tenajlo konnte die Liste der gemerkten Passwörter nicht speichern.",
+  "error.rememberFailed": "Tenajlo konnte sich dein Passwort oder deine Passphrase nicht merken und fragt deshalb beim nächsten Mal wieder. {reason}",
   "error.updateNotConfigured": "Diese Kopie von Tenajlo kann sich nicht selbst aktualisieren. Lade neue Versionen von der Release-Seite herunter.",
   "error.updateFailed": "Tenajlo konnte nicht nach Updates suchen oder kein Update installieren. Überprüfe deine Netzwerkverbindung und versuche es später erneut.",
   "error.unknownAccount": "Dieses Konto ist nicht mehr angemeldet.",

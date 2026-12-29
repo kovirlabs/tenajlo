@@ -406,6 +406,7 @@
   "error.savedSecretReadOnly": "Your saved passwords were changed by a newer version of Tenajlo, so they can't be changed here. Update Tenajlo.",
   "error.savedSecretKeychain": "Tenajlo couldn't reach this computer's password store.",
   "error.savedSecretStore": "Tenajlo couldn't save the list of remembered passwords.",
+  "error.rememberFailed": "Tenajlo couldn't remember your password or passphrase, so it will ask again next time. {reason}",
   "error.updateNotConfigured": "This copy of Tenajlo can't update itself. Download new versions from the release page.",
   "error.updateFailed": "Tenajlo couldn't check for or install an update. Check your network connection and try again later.",
   "error.unknownAccount": "That account is no longer signed in.",

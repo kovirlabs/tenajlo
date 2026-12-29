@@ -1,5 +1,5 @@
-//! Connects trampoline prompts to the UI: emits `AuthPromptRequested` and waits for
-//! `answer_auth_prompt`.
+//! Connects the trampoline to the UI: emits `AuthPromptRequested` and waits for
+//! `answer_auth_prompt`, and emits `RememberFailed`.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -11,7 +11,8 @@ use tokio::sync::oneshot;
 use uuid::Uuid;
 
 use super::prompt::{AuthAnswer, PromptKind};
-use super::trampoline::{PendingPrompt, PromptFn};
+use super::trampoline::{PendingPrompt, PromptFn, SaveFailedFn};
+use crate::error::AppError;
 
 /// Ask the user something on behalf of a running git operation.
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type, Event)]
@@ -21,6 +22,26 @@ pub struct AuthPromptRequested {
     pub repo_id: String,
     pub op_id: String,
     pub kind: PromptKind,
+}
+
+/// A password or passphrase the user ticked "Remember" for couldn't be saved. The operation
+/// itself goes on.
+#[derive(Debug, Clone, Serialize, specta::Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct RememberFailed {
+    pub error: AppError,
+}
+
+/// A [`SaveFailedFn`] that tells the user through the UI.
+pub fn save_failed_fn(app: AppHandle) -> SaveFailedFn {
+    Arc::new(move |e| {
+        let event = RememberFailed {
+            error: AppError::remember_failed(e),
+        };
+        if let Err(e) = event.emit(&app) {
+            tracing::warn!(error = %e, "could not report a failed save");
+        }
+    })
 }
 
 type Waiters = Arc<Mutex<HashMap<String, oneshot::Sender<Option<AuthAnswer>>>>>;

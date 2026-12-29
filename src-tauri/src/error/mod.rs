@@ -110,6 +110,15 @@ impl AppError {
         }
     }
 
+    /// A password or passphrase couldn't be remembered; the operation itself went on.
+    pub fn remember_failed(err: SavedSecretError) -> Self {
+        let cause = Self::from(err);
+        Self {
+            message: i18n::t_args("error.rememberFailed", &[("reason", &cause.message)]),
+            ..cause
+        }
+    }
+
     fn new(kind: AppErrorKind, message: impl Into<String>, details: Option<String>) -> Self {
         Self {
             kind,
