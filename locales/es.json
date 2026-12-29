@@ -406,6 +406,7 @@
   "error.savedSecretReadOnly": "Una versión más reciente de Tenajlo cambió tus contraseñas guardadas, así que no se pueden modificar aquí. Actualiza Tenajlo.",
   "error.savedSecretKeychain": "Tenajlo no pudo acceder al almacén de contraseñas de este equipo.",
   "error.savedSecretStore": "Tenajlo no pudo guardar la lista de contraseñas recordadas.",
+  "error.rememberFailed": "Tenajlo no pudo recordar tu contraseña o frase de contraseña, así que volverá a pedirla la próxima vez. {reason}",
   "error.updateNotConfigured": "Esta copia de Tenajlo no se puede actualizar sola. Descarga las versiones nuevas desde la página de versiones.",
   "error.updateFailed": "Tenajlo no pudo buscar ni instalar una actualización. Revisa tu conexión de red y vuelve a intentarlo más tarde.",
   "error.unknownAccount": "Esa cuenta ya no tiene la sesión iniciada.",

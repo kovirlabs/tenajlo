@@ -59,9 +59,10 @@ async fn remembered_login_is_saved_reused_and_forgotten_when_rejected() {
         };
         Box::pin(async move { Some(answer) })
     });
-    let trampoline = Trampoline::start_with_saved(prompt, saved.clone())
-        .await
-        .unwrap();
+    let trampoline =
+        Trampoline::start_with_saved(prompt, saved.clone(), Arc::new(|e| panic!("{e}")))
+            .await
+            .unwrap();
     let askpass = askpass();
     let auth = || async {
         let cancel = CancellationToken::new();

@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { AuthPromptRequested } from "../bindings";
+import type { AuthPromptRequested, RememberFailed } from "../bindings";
 import { useSyncStore } from "../stores/syncStore";
+import { useUiStore } from "../stores/uiStore";
 import { AuthPromptDialog } from "./AuthPromptDialog";
 
 let emit: ((p: AuthPromptRequested) => void) | null = null;
+let emitFailed: ((f: RememberFailed) => void) | null = null;
 const answerAuthPrompt = vi.fn(async () => {});
 vi.mock("../api/sync", () => ({
   onAuthPrompt: vi.fn(async (cb: (p: AuthPromptRequested) => void) => {
     emit = cb;
+    return () => {};
+  }),
+  onRememberFailed: vi.fn(async (cb: (f: RememberFailed) => void) => {
+    emitFailed = cb;
     return () => {};
   }),
   answerAuthPrompt: (...a: unknown[]) => (answerAuthPrompt as (...x: unknown[]) => unknown)(...a),
@@ -45,6 +51,21 @@ describe("AuthPromptDialog", () => {
       remember: false,
     });
     expect(screen.queryByText(/Sign in to/)).toBeNull();
+  });
+
+  it("says when a password couldn't be remembered", async () => {
+    render(<AuthPromptDialog />);
+    await waitFor(() => expect(emitFailed).not.toBeNull());
+    const error: RememberFailed["error"] = {
+      kind: "Storage",
+      gitKind: null,
+      message: "Tenajlo couldn't remember your password.",
+      details: null,
+      accountId: null,
+    };
+    act(() => emitFailed?.({ error }));
+    expect(useUiStore.getState().error).toEqual(error);
+    useUiStore.getState().dismissError();
   });
 
   it("cancel sends null", async () => {

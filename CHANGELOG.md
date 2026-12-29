@@ -6,6 +6,18 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Remember this password** now works on a server you're signed in to. When the repository's
+  address named a different user, or its large files were on another server, Tenajlo asked for
+  the password on every pull and push and didn't save it.
+- An address that spells your username with different capitals (`https://Evan@…`) now uses
+  your signed-in account.
+- The automatic check for new commits no longer lets Git Credential Manager open its sign-in
+  window, for example when you switch repositories.
+- If a password or passphrase can't be saved to your computer's password store, Tenajlo now
+  tells you instead of just asking again next time.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed

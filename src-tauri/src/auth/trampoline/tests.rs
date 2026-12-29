@@ -12,6 +12,8 @@ use tenajlo_askpass::{
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 
+mod remember;
+
 /// Fake user: answers with `answer`, counting prompts.
 fn user(answer: Option<AuthAnswer>) -> (PromptFn, Arc<AtomicUsize>, Arc<Mutex<Vec<PromptKind>>>) {
     let count = Arc::new(AtomicUsize::new(0));
@@ -307,7 +309,7 @@ async fn with_saved(
         Arc::new(crate::auth::secrets::MemoryStore::default()),
     ));
     let (prompt, count, seen) = user(answer);
-    let t = Trampoline::start_with_saved(prompt, saved.clone())
+    let t = Trampoline::start_with_saved(prompt, saved.clone(), Arc::new(|e| panic!("{e}")))
         .await
         .unwrap();
     (t, saved, count, seen, dir)

@@ -25,9 +25,16 @@ pub fn answer(
     op: Option<CredentialOp>,
     fields: &Fields,
 ) -> Option<Fields> {
-    if op != Some(CredentialOp::Get) {
-        return None;
-    }
+    (op == Some(CredentialOp::Get) && is_for(account, fields)).then(|| {
+        vec![
+            ("username".into(), account.login.clone()),
+            ("password".into(), account.token.expose().to_owned()),
+        ]
+    })
+}
+
+/// True if git is talking about this account: its server, and no other user named.
+pub fn is_for(account: &AccountCredential, fields: &Fields) -> bool {
     let field = |key: &str| {
         fields
             .iter()
@@ -47,13 +54,9 @@ pub fn answer(
                 .eq_ignore_ascii_case(&account.host)
         });
     // A remote URL naming another user (`https://someone@host/…`) is not ours to answer.
-    let same_user = field("username").is_none_or(|u| u == account.login);
-    (same_server && same_user).then(|| {
-        vec![
-            ("username".into(), account.login.clone()),
-            ("password".into(), account.token.expose().to_owned()),
-        ]
-    })
+    // Forgejo logins ignore case, so `Evan@` is the account `evan`.
+    let same_user = field("username").is_none_or(|u| u.eq_ignore_ascii_case(&account.login));
+    same_server && same_user
 }
 
 #[cfg(test)]
@@ -91,6 +94,12 @@ mod tests {
             ("username", "evan"),
         ];
         assert_eq!(ask(CredentialOp::Get, &explicit), expected);
+        let other_case = [
+            ("protocol", "https"),
+            ("host", "git.example.com"),
+            ("username", "Evan"),
+        ];
+        assert_eq!(ask(CredentialOp::Get, &other_case), expected);
     }
 
     #[test]

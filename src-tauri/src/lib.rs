@@ -111,6 +111,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
         .events(collect_events![
             watcher::RepoChanged,
             auth::broker::AuthPromptRequested,
+            auth::broker::RememberFailed,
             commands::remote_op::GitProgress,
             commands::updates::UpdateProgress,
             open_link::CloneLinkReceived
@@ -163,7 +164,8 @@ pub fn run() {
 
             let prompts = auth::broker::PromptBroker::default();
             let prompt_fn = prompts.prompt_fn(app.handle().clone());
-            let trampoline = match tauri::async_runtime::block_on(auth::trampoline::Trampoline::start_with_saved(prompt_fn, saved_secrets.clone())) {
+            let save_failed = auth::broker::save_failed_fn(app.handle().clone());
+            let trampoline = match tauri::async_runtime::block_on(auth::trampoline::Trampoline::start_with_saved(prompt_fn, saved_secrets.clone(), save_failed)) {
                 Ok(t) => Some(t),
                 Err(e) => {
                     tracing::error!(error = %e, "askpass trampoline failed to start; sign-in prompts unavailable");

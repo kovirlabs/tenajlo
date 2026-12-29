@@ -201,14 +201,16 @@ Only metadata goes to disk and to the frontend. The PAT lives only in the keycha
 
 Resolution order when git asks for credentials for `https://host/...`:
 
-1. **Tenajlo account for this host** → return `username=<login>`, `password=<PAT>` from the keychain. Forgejo accepts PATs as the HTTPS password.
+1. **Tenajlo account for this host** → return `username=<login>`, `password=<PAT>` from the keychain. Forgejo accepts PATs as the HTTPS password. If git names a user, it must be the account's login, ignoring case. When git asks about anything else during the operation (another user, or another host such as a separate LFS server), steps 3 and 4 apply; the user's own helpers stay cleared.
 2. **User's existing git credential helper** (e.g. Git Credential Manager). When no Tenajlo account matches the host, Tenajlo does not override `credential.helper`, so the user's chain runs as normal.
 3. **Remembered login (v1.1)** that the user saved in step 4. Tenajlo's helper is added *after* the user's helpers (never replacing them) and answers `get` from the keychain for the same protocol and host (and username, if git names one).
 4. **Prompt** via the trampoline. Show a UI dialog for username and password or token, with a "Remember this password" checkbox. Git LFS asks the same helpers, so remembered logins cover it too.
 
+Background operations never open a window: Tenajlo's prompt is off, and helpers are told not to ask (`-c credential.interactive=false`, and `GCM_INTERACTIVE=false` for Git Credential Manager, which MinGit turns on by default). Stored logins still work.
+
 On `AuthFailed` for an account host, check the PAT with `GET /api/v1/user`. If that returns 401, the token is dead: keep the account metadata, mark it as needing sign-in, and show a re-enter-token dialog once. If the token still works, the failure is a repository permission problem: say so and keep the PAT. Never loop.
 
-When the credential helper protocol sends `store` (the login worked), save it only if the user ticked "Remember" in this operation's dialog; a `store` for a login from the user's own helpers is ignored. On `erase` (the server rejected it), forget the remembered login if its password is the one that failed. Remembered logins are keyed `login|<protocol>|<host>|<username>` in the keychain (host lowercased, default port dropped), apart from account tokens; `$DATA/saved-secrets.json` lists them, without secrets, for Settings → Passwords.
+When the credential helper protocol sends `store` (the login worked), save it only if the user ticked "Remember" in this operation's dialog; a `store` for a login from the user's own helpers is ignored, and the account's own token is never saved as a login. If saving to the keychain fails, tell the user (`remember-failed` event); the operation itself goes on. On `erase` (the server rejected it), forget the remembered login if its password is the one that failed. Remembered logins are keyed `login|<protocol>|<host>|<username>` in the keychain (host lowercased, default port dropped), apart from account tokens; `$DATA/saved-secrets.json` lists them, without secrets, for Settings → Passwords.
 
 ### 6.3 SSH remotes
 

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { AuthPromptRequested } from "../bindings";
-import { answerAuthPrompt, onAuthPrompt } from "../api/sync";
+import { answerAuthPrompt, onAuthPrompt, onRememberFailed } from "../api/sync";
 import { useCloneStore } from "../stores/cloneStore";
 import { useSyncStore } from "../stores/syncStore";
+import { useUiStore } from "../stores/uiStore";
 import { Modal } from "./Modal";
 import { useTauriEvent } from "../hooks/useTauriEvent";
 import { useT } from "../i18n";
@@ -21,6 +22,7 @@ export function AuthPromptDialog() {
 
   // Drop stale prompts as new ones arrive, so the queue can't grow over a long session.
   useTauriEvent(onAuthPrompt, (p) => setQueue((q) => [...q.filter((o) => isRunning(o.opId)), p]));
+  useTauriEvent(onRememberFailed, (f) => useUiStore.getState().showError(f.error));
   const current = queue.find((p) => isRunning(p.opId)) ?? null;
   const done = () => setQueue((q) => q.filter((p) => p !== current && isRunning(p.opId)));
   if (!current) return null;

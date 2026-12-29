@@ -406,6 +406,7 @@
   "error.savedSecretReadOnly": "Vos mots de passe enregistrés ont été modifiés par une version plus récente de Tenajlo : ils ne peuvent donc pas être modifiés ici. Mettez Tenajlo à jour.",
   "error.savedSecretKeychain": "Tenajlo n’a pas pu accéder au gestionnaire de mots de passe de cet ordinateur.",
   "error.savedSecretStore": "Tenajlo n’a pas pu enregistrer la liste des mots de passe mémorisés.",
+  "error.rememberFailed": "Tenajlo n’a pas pu mémoriser votre mot de passe ou votre phrase secrète et vous les redemandera la prochaine fois. {reason}",
   "error.updateNotConfigured": "Cette copie de Tenajlo ne peut pas se mettre à jour elle-même. Téléchargez les nouvelles versions depuis la page des versions.",
   "error.updateFailed": "Tenajlo n’a pas pu rechercher ou installer de mise à jour. Vérifiez votre connexion réseau et réessayez plus tard.",
   "error.unknownAccount": "Ce compte n’est plus connecté.",

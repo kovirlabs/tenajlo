@@ -270,6 +270,7 @@ export const events = {
 	authPromptRequested: makeEvent<AuthPromptRequested>("auth-prompt-requested"),
 	cloneLinkReceived: makeEvent<CloneLinkReceived>("clone-link-received"),
 	gitProgress: makeEvent<GitProgress>("git-progress"),
+	rememberFailed: makeEvent<RememberFailed>("remember-failed"),
 	repoChanged: makeEvent<RepoChanged>("repo-changed"),
 	updateProgress: makeEvent<UpdateProgress>("update-progress"),
 };
@@ -784,6 +785,14 @@ export type PullStrategy =
 "FastForwardOnly" | "Merge" | 
 /**  No guided conflict UI: a conflicted rebase can only be aborted. */
 "Rebase";
+
+/**
+ *  A password or passphrase the user ticked "Remember" for couldn't be saved. The operation
+ *  itself goes on.
+ */
+export type RememberFailed = {
+	error: AppError,
+};
 
 /**  A repository shown in the clone dialog. */
 export type RemoteRepository = {

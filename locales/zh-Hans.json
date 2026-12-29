@@ -396,6 +396,7 @@
   "error.savedSecretReadOnly": "你保存的密码已被更新版本的 Tenajlo 修改过，因此无法在这里更改。请更新 Tenajlo。",
   "error.savedSecretKeychain": "Tenajlo 无法访问这台电脑的密码存储。",
   "error.savedSecretStore": "Tenajlo 无法保存已记住的密码列表。",
+  "error.rememberFailed": "Tenajlo 无法记住你的密码或密码短语，下次会再次询问。{reason}",
   "error.updateNotConfigured": "这份 Tenajlo 无法自行更新。请从发布页面下载新版本。",
   "error.updateFailed": "Tenajlo 无法检查或安装更新。请检查网络连接，稍后重试。",
   "error.unknownAccount": "该账户已不再登录。",

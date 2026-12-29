@@ -73,6 +73,20 @@ pub struct AuthRequest<'a> {
     pub interactive: bool,
 }
 
+/// Keeps credential helpers from opening windows during background operations: Tenajlo's own
+/// prompt is already off, but e.g. Git Credential Manager (on by default in the bundled
+/// MinGit) would show its sign-in window. Stored logins still work. The environment variable
+/// is there because it beats the config for Git Credential Manager.
+fn quiet_helpers(interactive: bool) -> (Vec<(OsString, OsString)>, Vec<String>) {
+    if interactive {
+        return Default::default();
+    }
+    (
+        vec![("GCM_INTERACTIVE".into(), "false".into())],
+        vec!["credential.interactive=false".into()],
+    )
+}
+
 /// Registers the operation with the trampoline and, if an account hosts the remote URL,
 /// arranges for git to use its token.
 pub async fn prepare(
@@ -82,9 +96,14 @@ pub async fn prepare(
     request: AuthRequest<'_>,
 ) -> Result<RemoteAuth, PrepareError> {
     let account = request.remote_url.and_then(|u| accounts.for_remote(u));
+    let (mut env, mut config) = quiet_helpers(request.interactive);
     let (Some(trampoline), Some(askpass)) = (trampoline, askpass) else {
         // Already logged at startup; git falls back to the user's own helpers.
-        return Ok(RemoteAuth::default());
+        return Ok(RemoteAuth {
+            env,
+            config,
+            ..RemoteAuth::default()
+        });
     };
 
     let credential = match &account {
@@ -102,9 +121,11 @@ pub async fn prepare(
     let has_credential = credential.is_some();
     let token = trampoline.register(request.repo_id, request.op_id, request.cancel, credential)?;
     token.set_interactive(request.interactive);
+    env.extend(token.env(askpass));
+    config.extend(token.config(askpass));
     Ok(RemoteAuth {
-        env: token.env(askpass),
-        config: token.config(askpass),
+        env,
+        config,
         account: account.filter(|_| has_credential),
         token: Some(token),
     })
@@ -216,6 +237,33 @@ mod tests {
         assert!(other.config.is_empty(), "user's helpers left alone");
         assert!(other.account.is_none());
         assert!(!other.env.is_empty(), "askpass prompt still available");
+    }
+
+    #[tokio::test]
+    async fn background_operations_keep_helpers_quiet() {
+        let (_d, _s, accounts, t) = setup("https://git.example.com").await;
+        for trampoline in [Some(&t), None] {
+            for interactive in [true, false] {
+                let request = AuthRequest {
+                    repo_id: "r",
+                    op_id: "op",
+                    cancel: CancellationToken::new(),
+                    remote_url: Some("https://example.com/x.git"),
+                    interactive,
+                };
+                let askpass = Some(Path::new("/opt/tenajlo-askpass"));
+                let auth = prepare(&accounts, trampoline, askpass, request)
+                    .await
+                    .unwrap();
+                let quiet_config = auth
+                    .config
+                    .contains(&"credential.interactive=false".to_owned());
+                let quiet_env = auth
+                    .env
+                    .contains(&("GCM_INTERACTIVE".into(), "false".into()));
+                assert_eq!((quiet_config, quiet_env), (!interactive, !interactive));
+            }
+        }
     }
 
     #[tokio::test]
