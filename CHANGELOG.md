@@ -6,6 +6,8 @@ All notable changes to Tenajlo are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-28
+
 ### Fixed
 
 - **Remember this password** now works on a server you're signed in to. When the repository's
@@ -275,7 +277,8 @@ First public release:
   theme.
 - First-run welcome, plain-language error messages, daily log files.
 
-[Unreleased]: https://github.com/kovirlabs/tenajlo/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/kovirlabs/tenajlo/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/kovirlabs/tenajlo/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/kovirlabs/tenajlo/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/kovirlabs/tenajlo/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/kovirlabs/tenajlo/compare/v1.4.0...v1.4.1
